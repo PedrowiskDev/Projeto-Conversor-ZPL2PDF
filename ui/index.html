@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZPL²PDF Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ea580c'/%3E%3Cpath d='M9 9h14L9 23h14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="lib/jszip.min.js"></script>
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/zxing.min.js"></script>
@@ -78,7 +79,8 @@ header{height:52px;min-height:52px;background:var(--dark);display:flex;align-ite
 .api-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
 .api-pill.online .api-dot{animation:pulse 2s infinite;}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.hpill{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.25);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:3px 9px;border-radius:4px;}
+.header-right{display:flex;gap:7px;align-items:center;}
+.hpill{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.45);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:3px 9px;border-radius:4px;}
 
 /* WORKSPACE */
 .workspace{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1px 420px;}
@@ -89,18 +91,18 @@ header{height:52px;min-height:52px;background:var(--dark);display:flex;align-ite
 
 /* Samples */
 .samples{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:8px 16px;background:var(--surf2);border-bottom:1px solid var(--border);flex-shrink:0;}
-.slabel{font-size:11px;color:var(--ink4);font-weight:500;margin-right:2px;white-space:nowrap;}
+.slabel{font-size:11px;color:var(--ink3);font-weight:500;margin-right:2px;white-space:nowrap;}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;background:var(--surface);border:1.5px solid var(--border);color:var(--ink3);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:'Figtree',sans-serif;}
 .chip:hover{background:var(--dark);border-color:var(--dark);color:var(--gold);}
 .chip.active{background:var(--orange);border-color:var(--orange);color:#fff;}
 
 /* Left Tabs */
-.left-tabs{display:flex;align-items:center;gap:4px;padding:0 16px;background:var(--surf2);border-bottom:1px solid var(--border);flex-shrink:0;}
-.ltab-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:none;border-bottom:2.5px solid transparent;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);cursor:pointer;transition:all .15s;}
+.left-tabs{display:flex;align-items:center;gap:4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;background:var(--surf2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.ltab-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:none;border-bottom:2.5px solid transparent;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;}
 .ltab-btn:hover{color:var(--ink);}
 .ltab-btn.active{color:var(--orange);border-bottom-color:var(--orange);background:var(--surface);}
 .ltab-badge{background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange-b);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:600;}
-.ccount{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink4);margin-left:auto;}
+.ccount{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink3);margin-left:auto;white-space:nowrap;padding-left:8px;}
 
 /* Pane Editor */
 #pane-editor{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
@@ -131,7 +133,7 @@ header{height:52px;min-height:52px;background:var(--dark);display:flex;align-ite
 .btn-sm.primary{background:var(--orange);border-color:var(--orange);color:#fff;}
 .btn-sm.primary:hover{background:var(--orange-h);}
 
-.print-tip{padding:6px 12px;background:var(--orange-bg);border:1px solid var(--orange-b);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--orange-h);font-weight:500;}
+.print-tip{display:none;padding:6px 12px;background:var(--orange-bg);border:1px solid var(--orange-b);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--orange-h);font-weight:500;}
 
 .colmap-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 16px;background:var(--surf2);border-bottom:1px solid var(--border);flex-shrink:0;}
 .colmap-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3);}
@@ -170,6 +172,8 @@ header{height:52px;min-height:52px;background:var(--dark);display:flex;align-ite
 .u-badge-warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
 .u-badge-sum{background:#ffedd5;color:#c2410c;border:1px solid #fdba74;font-weight:600;}
 .u-badge-err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+.u-badge-neutral{background:var(--surf2);color:var(--ink3);border:1px solid var(--border);}
+.u-reset-btn{margin-top:4px;background:none;border:none;padding:0;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--orange);cursor:pointer;text-decoration:underline;}
 
 /* Pane Logs / Diagnóstico */
 #pane-logs{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:#181615;color:#e7e5e4;}
@@ -193,7 +197,7 @@ header{height:52px;min-height:52px;background:var(--dark);display:flex;align-ite
 .log-msg{color:#f5f5f4;word-break:break-word;}
 .log-details{margin-top:5px;padding:6px 8px;background:rgba(0,0,0,.35);border-radius:4px;color:#d6d3d1;font-size:10.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
 
-.pdf-page-caption{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#f5f5f4;border-bottom:1px solid #e7e5e4;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#44403c;}
+.pdf-page-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;padding:6px 12px;background:#f5f5f4;border-bottom:1px solid #e7e5e4;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#44403c;}
 
 /* File bar — abaixo do painel principal */
 .file-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 16px;background:var(--surf2);border-top:1px solid var(--border);flex-shrink:0;}
@@ -216,7 +220,7 @@ input[type=file]{display:none;}
 .dims-bar{display:flex;align-items:stretch;gap:0;background:var(--surf2);border-top:1px solid var(--border);flex-shrink:0;}
 .dim-field{display:flex;flex-direction:column;flex:1;padding:7px 14px;border-right:1px solid var(--border);gap:2px;}
 .dim-field:last-child{border-right:none;}
-.dim-label{display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);}
+.dim-label{display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);}
 .dim-input{background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink);width:100%;padding:0;caret-color:var(--orange);}
 .dim-input::placeholder{color:var(--ink4);font-weight:400;}
 .dim-input:focus{color:var(--orange);}
@@ -225,17 +229,18 @@ input[type=file]{display:none;}
 .right{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--dark2);}
 
 .rtop{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--dark);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap;}
-.rtop-label{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.rtop-label{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);}
 .fmt-group{display:flex;border:1.5px solid rgba(255,255,255,.1);border-radius:7px;overflow:hidden;}
-.fmt-btn{padding:5px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:transparent;color:rgba(255,255,255,.3);border:none;cursor:pointer;transition:all .13s;}
+.fmt-btn{padding:5px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:transparent;color:rgba(255,255,255,.55);border:none;cursor:pointer;transition:all .13s;}
 .fmt-btn+.fmt-btn{border-left:1px solid rgba(255,255,255,.08);}
 .fmt-btn.active{background:var(--orange);color:#fff;}
 .fmt-btn:not(.active):hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);}
 .pager-group{display:none;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:6px;overflow:hidden;}
 .pager-btn{background:transparent;color:rgba(255,255,255,.65);border:none;padding:4px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;}
 .pager-btn:hover{background:rgba(255,255,255,.1);color:#fff;}
-.pager-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.75);padding:0 6px;cursor:pointer;}
-.rmeta{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.2);}
+.pager-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.85);padding:4px 8px;cursor:pointer;background:transparent;border:none;border-left:1px solid rgba(255,255,255,.12);border-right:1px solid rgba(255,255,255,.12);}
+.pager-lbl:hover{background:rgba(255,255,255,.1);}
+.rmeta{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.45);}
 
 .preview{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 16px;gap:14px;}
 .preview::-webkit-scrollbar{width:5px;}
@@ -243,13 +248,13 @@ input[type=file]{display:none;}
 
 .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px 20px;min-height:160px;}
 .empty-box{width:60px;height:60px;border:2px dashed rgba(255,255,255,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;}
-.empty-title{font-size:17px;font-weight:600;font-style:italic;color:rgba(255,255,255,.18);font-family:'Figtree',sans-serif;}
-.empty-sub{font-size:12px;color:rgba(255,255,255,.14);line-height:1.6;max-width:190px;}
+.empty-title{font-size:17px;font-weight:600;color:rgba(255,255,255,.55);font-family:'Figtree',sans-serif;}
+.empty-sub{font-size:12px;color:rgba(255,255,255,.42);line-height:1.6;max-width:240px;}
 
-.pdf-card{width:100%;max-width:270px;margin:0 auto;background:#fff;border-radius:var(--r2);overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,.4),0 6px 12px rgba(0,0,0,.2);animation:sup .28s cubic-bezier(.2,.8,.2,1);}
+.pdf-card{flex-shrink:0;width:100%;max-width:320px;margin:0 auto;background:#fff;border-radius:var(--r2);overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,.4),0 6px 12px rgba(0,0,0,.2);animation:sup .28s cubic-bezier(.2,.8,.2,1);}
 @keyframes sup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.pdf-card embed{display:block;width:100%;height:340px;}
-.pdf-noembed{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 20px;background:#fff;text-align:center;height:340px;}
+.pdf-card embed{display:block;width:100%;height:480px;}
+.pdf-noembed{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 20px;background:#fff;text-align:center;height:480px;}
 .pdf-noembed.show{display:flex;}
 .pdf-noembed p{font-size:13px;color:#57534e;line-height:1.6;}
 
@@ -269,12 +274,14 @@ input[type=file]{display:none;}
 .btn-dl:active:not(:disabled){transform:translateY(0);}
 .btn-dl:disabled{opacity:.3;cursor:not-allowed;}
 
-.statusbar{padding:6px 16px;flex-shrink:0;background:var(--dark2);border-top:1px solid rgba(255,255,255,.04);font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;}
+.statusbar{padding:6px 16px;flex-shrink:0;background:var(--dark2);border-top:1px solid rgba(255,255,255,.04);font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;}
 .statusbar.ok{color:#4ade80;}
+#sbar-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.statusbar .btn-log{flex-shrink:0;}
 .statusbar.err{color:#f87171;}
 
-.toast-zone{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
-.toast{padding:10px 18px;border-radius:var(--r);font-size:13px;font-weight:500;pointer-events:auto;animation:tin .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.25);}
+.toast-zone{position:fixed;top:108px;right:16px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(420px,calc(100vw - 32px));}
+.toast{padding:10px 16px;border-radius:var(--r);font-size:13px;font-weight:500;pointer-events:auto;cursor:pointer;animation:tin .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.25);}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .toast.info{background:var(--dark);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.08);}
 .toast.ok{background:#14532d;color:#bbf7d0;border:1px solid #166534;}
@@ -285,14 +292,123 @@ input[type=file]{display:none;}
 .rsel select option{background:#2a2522;color:#e7e5e4;}
 .rsel::after{content:'▾';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:9px;color:rgba(255,255,255,.3);pointer-events:none;}
 
+/* ===== Modo simples x avançado ===== */
+body.simple .adv-only{display:none !important;}
+body:not(.simple) .simple-only{display:none !important;}
+body.simple #pane-editor,body.simple #pane-logs{display:none !important;}
+body.simple #pane-upseller{display:flex !important;}
+body.simple .u-td-items,body.simple th.col-items,body.simple .u-space-info{display:none !important;}
+
+.mode-toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);font-family:'Figtree',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .14s;white-space:nowrap;}
+.mode-toggle:hover{background:rgba(255,255,255,.12);color:#fff;}
+.mode-toggle[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff;}
+
+.upload-area{display:flex;flex-direction:column;gap:12px;padding:18px 18px 14px;background:var(--surf2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.upload-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.upload-title{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.2px;}
+.upload-sub{font-size:12.5px;color:var(--ink3);margin-top:2px;}
+.upload-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.drop-card{display:flex;align-items:center;gap:12px;padding:14px 14px;border:1.5px dashed var(--border2);border-radius:var(--r);background:var(--surface);cursor:pointer;transition:border-color .14s,background .14s;min-width:0;}
+.drop-card:hover{border-color:var(--orange);background:var(--orange-bg);}
+.drop-card.done{border-style:solid;border-color:#86efac;background:#f0fdf4;}
+.drop-step{width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.drop-card.done .drop-step{background:#16a34a;}
+.drop-body{display:flex;flex-direction:column;min-width:0;flex:1;}
+.drop-title{font-weight:700;font-size:14px;color:var(--ink);}
+.drop-sub{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.drop-state{font-size:12px;font-weight:700;color:var(--orange);white-space:nowrap;}
+.drop-card.done .drop-state{color:#15803d;}
+.upload-foot{font-size:11.5px;color:var(--ink3);}
+.link-btn{background:none;border:none;padding:0;color:var(--orange-h);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+.link-btn:hover{color:var(--orange);}
+.restart-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:7px;border:1.5px solid var(--border2);background:var(--surface);color:var(--ink2);font-family:'Figtree',sans-serif;font-size:12px;font-weight:600;cursor:pointer;}
+.restart-btn:hover{border-color:var(--red);color:var(--red);}
+.restart-btn[hidden],.upload-foot[hidden]{display:none;}
+
+.cfg-panel{flex-shrink:0;border-bottom:1px solid var(--border);background:var(--surf2);}
+.cfg-panel>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 16px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink2);user-select:none;}
+.cfg-panel>summary::-webkit-details-marker{display:none;}
+.cfg-panel>summary::before{content:'▸';font-size:11px;color:var(--ink3);transition:transform .15s;}
+.cfg-panel[open]>summary::before{transform:rotate(90deg);}
+.cfg-panel>summary:hover{color:var(--orange);}
+.cfg-panel .cfg-hint{font-weight:400;color:var(--ink3);font-size:11.5px;}
+.cfg-panel .upseller-cfg{border-bottom:none;padding-top:2px;}
+.cfg-panel .upseller-actions{background:var(--surf2);border-bottom:none;border-top:1px dashed var(--border);}
+
+.upseller-summary{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;font-size:12.5px;color:var(--ink2);}
+.sum-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surf2);color:var(--ink2);}
+.sum-chip.ok{background:#dcfce7;border-color:#86efac;color:#166534;}
+.sum-chip.warn{background:#fef3c7;border-color:#fde68a;color:#92400e;}
+.sum-chip.err{background:#fee2e2;border-color:#fecaca;color:#991b1b;}
+
+/* Estado vazio do modo simples: "como funciona" no lugar da tabela vazia */
+.simple-empty{display:none;flex:1;align-items:center;justify-content:center;padding:28px 20px;}
+body.simple #pane-upseller.is-empty .simple-empty{display:flex;}
+body.simple #pane-upseller.is-empty .cfg-panel,body.simple #pane-upseller.is-empty .table-scroll{display:none !important;}
+.how-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:640px;width:100%;}
+.how-step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 12px;border-radius:var(--r);background:var(--surf2);border:1px solid var(--border);}
+.how-ico{font-size:24px;line-height:1;}
+.how-title{font-size:13px;font-weight:700;color:var(--ink);}
+.how-sub{font-size:11.5px;color:var(--ink3);line-height:1.45;}
 @media(max-width:860px){
-  .workspace{grid-template-columns:1fr;grid-template-rows:auto 1px 1fr;}
-  .vdivider{height:1px;width:100%;}
+  body.simple .left{height:auto;min-height:0;}
+  body.simple #pane-upseller{flex:none;overflow:visible;}
+  body.simple #pane-upseller.is-empty .simple-empty{display:none !important;}
+}
+
+/* Modal de processamento (bloqueia a tela enquanto algo está sendo processado) */
+.busy-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(28,25,23,.6);backdrop-filter:blur(2px);cursor:progress;opacity:0;}
+/* .show já bloqueia cliques; .visible aparece após ~150ms (evita piscar em tarefas rápidas) */
+.busy-overlay.show{display:flex;}
+.busy-overlay.visible{opacity:1;}
+.busy-card{width:min(360px,calc(100vw - 40px));background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:0 24px 60px rgba(0,0,0,.35);padding:26px 24px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;}
+.busy-spinner{width:34px;height:34px;border:3px solid var(--orange-b);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;}
+.busy-title{font-size:15px;font-weight:700;color:var(--ink);}
+.busy-detail{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink3);min-height:16px;}
+.busy-bar{display:none;width:100%;height:6px;border-radius:3px;background:var(--surf2);border:1px solid var(--border);overflow:hidden;}
+.busy-fill{height:100%;width:0;background:var(--orange);transition:width .15s ease;}
+.busy-hint{font-size:11px;color:var(--ink4);}
+
+/* Acessibilidade: foco visível ao navegar pelo teclado */
+button:focus-visible,select:focus-visible,input:focus-visible,.btn-file:focus-visible,summary:focus-visible,.pager-lbl:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+
+/* Arrastar e soltar arquivos */
+.drop-overlay{position:fixed;inset:0;z-index:998;display:none;align-items:center;justify-content:center;background:rgba(28,25,23,.72);backdrop-filter:blur(2px);pointer-events:none;}
+.drop-overlay.show{display:flex;}
+.drop-box{border:2.5px dashed var(--orange);border-radius:var(--r2);padding:36px 48px;background:rgba(28,25,23,.85);color:#fff;text-align:center;font-size:15px;font-weight:600;}
+.drop-box small{display:block;margin-top:6px;font-size:12px;font-weight:400;color:rgba(255,255,255,.6);font-family:'IBM Plex Mono',monospace;}
+
+@media(max-width:1180px){
+  .workspace{grid-template-columns:1fr 1px 360px;}
+}
+@media(max-width:860px){
+  html,body{height:auto;}
   body{overflow:auto;}
+  header{gap:10px;padding:0 12px;}
+  .header-right .hpill{display:none;}
+  .upload-cards{grid-template-columns:1fr;}
+  .header-mid{justify-content:flex-end;min-width:0;}
+  .api-pill{min-width:0;}
+  #api-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .workspace{display:flex;flex-direction:column;flex:none;}
+  .vdivider{display:none;}
+  .left{height:82vh;min-height:560px;border-bottom:1px solid var(--border);}
+  .right{min-height:640px;}
+  .samples{padding:8px 12px;}
+  .left-tabs{padding:0 8px;}
+  .ccount{display:none;}
+  .file-bar{padding:8px 12px;}
+  .sel-wrap{margin-left:0;}
+  .cfg-adv{margin-left:0 !important;}
+  #pane-upseller{overflow-y:auto;}
+  #pane-upseller .table-scroll{flex:none;overflow:visible;overflow-x:auto;}
+  .u-table{min-width:760px;}
+  .u-table th{position:static;}
 }
 </style>
 </head>
-<body>
+<body class="simple">
+<script>try{if(localStorage.getItem("zpl2pdf.advanced")==="1")document.body.classList.remove("simple");}catch(e){}</script>
 
 <header>
   <a class="logo" href="#">
@@ -300,14 +416,15 @@ input[type=file]{display:none;}
     <span class="logo-name">Studio</span>
   </a>
   <div class="header-mid">
-    <div class="api-pill" id="api-pill">
+    <div class="api-pill adv-only" id="api-pill">
       <span class="api-dot"></span>
-      <span id="api-txt">verificando API…</span>
+      <span id="api-txt">Verificando API…</span>
     </div>
   </div>
-  <div style="display:flex;gap:7px;align-items:center;">
-    <span class="hpill">brunoleocam/ZPL2PDF</span>
-    <span class="hpill">v3.1.1</span>
+  <div class="header-right">
+    <span class="hpill adv-only">brunoleocam/ZPL2PDF</span>
+    <span class="hpill adv-only">v3.1.1</span>
+    <button class="mode-toggle" id="mode-toggle" onclick="toggleAdvancedMode()" aria-pressed="false" title="Mostra o editor ZPL, exemplos, logs e opções técnicas">⚙ Modo avançado</button>
   </div>
 </header>
 
@@ -316,7 +433,7 @@ input[type=file]{display:none;}
   <!-- LEFT -->
   <div class="left">
 
-    <div class="samples">
+    <div class="samples adv-only">
       <span class="slabel">Exemplos:</span>
       <button class="chip" data-s="etiqueta" onclick="loadSample(this)">🏷 Etiqueta</button>
       <button class="chip" data-s="code128"  onclick="loadSample(this)">▮ Code 128</button>
@@ -324,24 +441,54 @@ input[type=file]{display:none;}
       <button class="chip" data-s="qr"       onclick="loadSample(this)">▣ QR Code</button>
       <button class="chip" data-s="completo" onclick="loadSample(this)">★ Completo</button>
       <button class="chip" data-s="multi"    onclick="loadSample(this)">⊞ Multi</button>
-      <button class="chip" data-s="shopee"   onclick="window.UpsellerUI.loadShopeeDemoData(this)" title="Carregar exemplo de etiquetas Z64 Shopee + Lista Excel UpSeller">🛒 Demo Shopee + Excel</button>
+      <button class="chip" data-s="shopee"   onclick="window.UpsellerUI.loadShopeeDemoData(this)" title="Carrega 3 etiquetas Shopee (:Z64:) + uma lista de empacotamento UpSeller de exemplo">🛒 Demo Shopee + Excel</button>
     </div>
 
     <!-- Abas da Coluna Esquerda -->
-    <div class="left-tabs">
-      <button class="ltab-btn active" id="tab-btn-editor" onclick="window.UpsellerUI.switchLeftTab('editor')">
-        ● Código ZPL
+    <div class="left-tabs adv-only">
+      <button class="ltab-btn active" id="tab-btn-editor" onclick="window.UpsellerUI.switchLeftTab('editor')" title="Código ZPL de origem">
+        Código ZPL
       </button>
-      <button class="ltab-btn" id="tab-btn-upseller" onclick="window.UpsellerUI.switchLeftTab('upseller')">
-        ● Conferência / SKU (UpSeller)
+      <button class="ltab-btn" id="tab-btn-upseller" onclick="window.UpsellerUI.switchLeftTab('upseller')" title="Conferência das etiquetas com a lista de empacotamento (UpSeller) e SKU no rodapé">
+        Conferência SKU
         <span class="ltab-badge" id="upseller-count-badge">0</span>
       </button>
-      <button class="ltab-btn" id="tab-btn-logs" onclick="window.UpsellerUI.switchLeftTab('logs')">
-        ● Logs / Diagnóstico
+      <button class="ltab-btn" id="tab-btn-logs" onclick="window.UpsellerUI.switchLeftTab('logs')" title="Logs de diagnóstico">
+        Logs
         <span class="ltab-badge" id="log-count-badge">0</span>
       </button>
       <span class="ccount" id="ccount">0 chars</span>
     </div>
+
+    <!-- MODO SIMPLES: 1) Etiquetas  2) Lista de empacotamento -->
+    <section class="upload-area simple-only">
+      <div class="upload-head">
+        <div>
+          <div class="upload-title">Etiquetas Shopee com SKU</div>
+          <div class="upload-sub">Abra as etiquetas e a lista de empacotamento do UpSeller. A prévia aparece ao lado e é só baixar o PDF.</div>
+        </div>
+        <button class="restart-btn" id="restart-btn" onclick="doClear()" hidden title="Limpar tudo e começar de novo">↺ Recomeçar</button>
+      </div>
+      <div class="upload-cards">
+        <label class="drop-card" id="card-zpl" for="file-input" tabindex="0" role="button" title="Abrir .zpl, .txt ou .zip (ou arraste para a janela)">
+          <span class="drop-step" id="card-zpl-step">1</span>
+          <span class="drop-body">
+            <span class="drop-title">Etiquetas</span>
+            <span class="drop-sub" id="card-zpl-sub">Arquivo .zpl ou .zip da Shopee</span>
+          </span>
+          <span class="drop-state" id="card-zpl-state">Escolher</span>
+        </label>
+        <label class="drop-card" id="card-excel" for="excel-input" tabindex="0" role="button" title="Abrir .xlsx ou .csv (ou arraste para a janela)">
+          <span class="drop-step" id="card-excel-step">2</span>
+          <span class="drop-body">
+            <span class="drop-title">Lista de empacotamento</span>
+            <span class="drop-sub" id="card-excel-sub">Planilha .xlsx ou .csv do UpSeller</span>
+          </span>
+          <span class="drop-state" id="card-excel-state">Escolher</span>
+        </label>
+      </div>
+      <div class="upload-foot" id="upload-foot">Dica: arraste os dois arquivos de uma vez para a janela. Primeira vez? <button class="link-btn" onclick="window.UpsellerUI.loadShopeeDemoData(null)">Ver um exemplo</button></div>
+    </section>
 
     <!-- ABA 1: Editor ZPL -->
     <div id="pane-editor">
@@ -355,18 +502,32 @@ input[type=file]{display:none;}
     </div>
 
     <!-- ABA 2: Conferência / SKU (UpSeller) -->
-    <div id="pane-upseller">
+    <div id="pane-upseller" class="is-empty">
+      <!-- Modo simples, sem arquivos: como funciona -->
+      <div class="simple-empty simple-only">
+        <div class="how-steps">
+          <div class="how-step"><div class="how-ico">🏷️</div><div class="how-title">1. Abra as etiquetas</div><div class="how-sub">O arquivo .zpl ou .zip baixado da Shopee.</div></div>
+          <div class="how-step"><div class="how-ico">📋</div><div class="how-title">2. Abra a lista</div><div class="how-sub">A lista de empacotamento (.xlsx) do UpSeller. A SKU de cada pedido vai para o rodapé.</div></div>
+          <div class="how-step"><div class="how-ico">⬇️</div><div class="how-title">3. Baixe o PDF</div><div class="how-sub">Confira a prévia ao lado e clique em Baixar PDF. Imprima em 100%, papel 100×150 mm.</div></div>
+        </div>
+      </div>
+
+      <!-- Resumo da conferência -->
+      <div class="upseller-summary" id="upseller-summary"></div>
+
+      <details class="cfg-panel" id="cfg-panel">
+        <summary>Ajustes da SKU no rodapé <span class="cfg-hint">· fonte, tamanho, ordem, etiqueta de teste</span></summary>
       <div class="upseller-cfg">
         <div class="cfg-row">
           <div class="cfg-group">
             <label title="Ativar/desativar injeção da SKU no rodapé das etiquetas">
-              <input type="checkbox" id="cfg-enabled" checked onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+              <input type="checkbox" id="cfg-enabled" checked onchange="window.UpsellerUI.onConfigChange()">
               <strong>Imprimir SKU no rodapé</strong>
             </label>
           </div>
           <div class="cfg-group">
             <span>Campo:</span>
-            <select class="cfg-select" id="cfg-sku-pref" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+            <select class="cfg-select" id="cfg-sku-pref" onchange="window.UpsellerUI.onConfigChange()">
               <option value="sku" selected>SKU Reference No. (reserva: SKU Pai)</option>
               <option value="parent">Apenas Parent SKU</option>
               <option value="both">Ambos (SKU + SKU Pai)</option>
@@ -374,8 +535,8 @@ input[type=file]{display:none;}
           </div>
           <div class="cfg-group">
             <label title="Exibe numeração da peça (1., 2., 3...) e quantidade (*1, *2...) na frente de cada item, mesmo quando houver apenas 1 peça">
-              <input type="checkbox" id="cfg-show-qty" checked onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
-              Mostrar quantidade na frente (<code>*1</code>, <code>*2</code>...) mesmo com 1 peça
+              <input type="checkbox" id="cfg-show-qty" checked onchange="window.UpsellerUI.onConfigChange()">
+              Mostrar <code>*1</code> mesmo com 1 peça
             </label>
           </div>
         </div>
@@ -383,7 +544,7 @@ input[type=file]{display:none;}
         <div class="cfg-row">
           <div class="cfg-group">
             <span>Fonte SKU:</span>
-            <select class="cfg-select" id="cfg-font-size" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+            <select class="cfg-select" id="cfg-font-size" onchange="window.UpsellerUI.onConfigChange()">
               <option value="14">Muito pequena (14 dots)</option>
               <option value="16" selected>Pequena (16 dots · Padrão)</option>
               <option value="18">Compacta (18 dots)</option>
@@ -394,17 +555,17 @@ input[type=file]{display:none;}
           </div>
           <div class="cfg-group" title="Reduz proporcionalmente a etiqueta Shopee dentro da folha 100x150 mm para abrir espaço branco no rodapé para as SKUs (padrão: 88%)">
             <span>Tamanho da etiqueta (%):</span>
-            <input type="number" class="cfg-num" id="cfg-scale-pct" value="88" min="65" max="100" step="2" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+            <input type="number" class="cfg-num" id="cfg-scale-pct" value="88" min="65" max="100" step="2" onchange="window.UpsellerUI.onConfigChange()">
           </div>
           <div class="cfg-group">
             <label title="Simula negrito imprimindo 2x com 1 dot de deslocamento">
-              <input type="checkbox" id="cfg-bold" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+              <input type="checkbox" id="cfg-bold" onchange="window.UpsellerUI.onConfigChange()">
               Negrito
             </label>
           </div>
           <div class="cfg-group">
             <span>Alinhar:</span>
-            <select class="cfg-select" id="cfg-align" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+            <select class="cfg-select" id="cfg-align" onchange="window.UpsellerUI.onConfigChange()">
               <option value="L" selected>Esquerda</option>
               <option value="C">Centro</option>
               <option value="R">Direita</option>
@@ -412,39 +573,39 @@ input[type=file]{display:none;}
           </div>
           <div class="cfg-group" title="Margem inferior de segurança acima do fim físico da página (padrão: 20 dots)">
             <span>Margem inf. (dots):</span>
-            <input type="number" class="cfg-num" id="cfg-bottom-margin" value="20" min="8" max="120" step="2" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+            <input type="number" class="cfg-num" id="cfg-bottom-margin" value="20" min="8" max="120" step="2" onchange="window.UpsellerUI.onConfigChange()">
           </div>
           <div class="cfg-group" title="Desloca o bitmap para cima para liberar espaço extra no rodapé">
             <span>Subir etiqueta (dots):</span>
-            <input type="number" class="cfg-num" id="cfg-shift-up" value="0" min="0" max="100" step="2" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+            <input type="number" class="cfg-num" id="cfg-shift-up" value="0" min="0" max="100" step="2" onchange="window.UpsellerUI.onConfigChange()">
           </div>
         </div>
 
         <div class="cfg-row">
           <div class="cfg-group">
             <label title="Reordena os blocos inteiros de etiqueta em ordem alfabética da SKU">
-              <input type="checkbox" id="cfg-sort-sku" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+              <input type="checkbox" id="cfg-sort-sku" onchange="window.UpsellerUI.onConfigChange()">
               Ordenar saída por SKU
             </label>
           </div>
           <div class="cfg-group">
             <label title="Gera uma segunda etiqueta 4x6 logo após a original quando o pedido for resumido (+N itens)">
-              <input type="checkbox" id="cfg-extra-label" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+              <input type="checkbox" id="cfg-extra-label" onchange="window.UpsellerUI.onConfigChange()">
               Imprimir lista completa em etiqueta extra
             </label>
           </div>
-          <details class="cfg-adv" style="margin-left:auto;">
+          <details class="cfg-adv adv-only" style="margin-left:auto;">
             <summary>Opções avançadas</summary>
             <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
               <div style="display:flex;align-items:center;gap:6px;">
                 <span>Formato gráfico no ZPL:</span>
-                <select class="cfg-select" id="cfg-zpl-format" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+                <select class="cfg-select" id="cfg-zpl-format" onchange="window.UpsellerUI.onConfigChange()">
                   <option value="z64" selected>Manter ~DG :Z64: original (Zebra)</option>
                   <option value="gfa-hex">Converter para ^GFA Hex dentro de ^XA</option>
                 </select>
               </div>
               <label style="display:inline-flex;align-items:center;gap:5px;color:var(--red);">
-                <input type="checkbox" id="cfg-allow-extend" onchange="window.UpsellerUI.rebuildInjectedZplInEditor(false)">
+                <input type="checkbox" id="cfg-allow-extend" onchange="window.UpsellerUI.onConfigChange()">
                 Aumentar página (^LL) se faltar espaço (⚠ pode cortar na impressora térmica)
               </label>
             </div>
@@ -457,16 +618,17 @@ input[type=file]{display:none;}
         <button class="btn-sm primary" onclick="window.UpsellerUI.generateSingleTestLabel()">
           🖨 Gerar etiqueta de teste
         </button>
-        <button class="btn-sm" onclick="window.UpsellerUI.toggleReverseOrders()">
+        <button class="btn-sm" onclick="window.UpsellerUI.toggleReverseOrders()" title="Use quando as etiquetas vieram na ordem inversa da planilha (afeta só as etiquetas associadas por ordem)">
           ⇅ Inverter ordem dos pedidos
         </button>
-        <button class="btn-sm" onclick="window.UpsellerUI.downloadEditedZpl()">
+        <button class="btn-sm adv-only" onclick="window.UpsellerUI.downloadEditedZpl()">
           ⬇ Baixar ZPL editado (.zpl)
         </button>
         <div class="print-tip" id="test-print-tip">
-          Imprima em 100% (tamanho real), sem ajustar à página, margens nenhuma, papel 100x150 mm
+          Imprima em 100% (tamanho real), sem ajustar à página, sem margens, papel 100×150 mm
         </div>
       </div>
+      </details>
 
       <!-- Mapeamento de colunas do Excel -->
       <div class="colmap-bar" id="excel-colmap-wrap"></div>
@@ -481,11 +643,11 @@ input[type=file]{display:none;}
             <tr>
               <th>#</th>
               <th>Etiqueta</th>
-              <th>Code 128 / Lidos</th>
-              <th>Pedido (Excel)</th>
-              <th>Rodapé (Somente SKU)</th>
-              <th>Itens do Pedido</th>
-              <th>Status / Espaço</th>
+              <th>Rastreio lido</th>
+              <th>Pedido</th>
+              <th>SKU no rodapé</th>
+              <th class="col-items">Itens do pedido</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody id="upseller-tbody">
@@ -513,8 +675,8 @@ input[type=file]{display:none;}
     </div>
 
     <!-- Barra de arquivos — abaixo do editor/tabela -->
-    <div class="file-bar">
-      <label class="btn-file" for="file-input">
+    <div class="file-bar adv-only">
+      <label class="btn-file" for="file-input" tabindex="0" role="button" title="Abrir .zpl, .txt, .prn ou .zip (ou arraste o arquivo para a janela)">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M2 3h5l1.5 2H14v9H2z"/>
         </svg>
@@ -522,7 +684,7 @@ input[type=file]{display:none;}
         <input type="file" id="file-input" accept=".zpl,.txt,.prn,.imp,.zip">
       </label>
 
-      <label class="btn-file excel" for="excel-input">
+      <label class="btn-file excel" for="excel-input" tabindex="0" role="button" title="Abrir a lista de empacotamento do UpSeller (.xlsx, .xls, .csv)">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="2" y="2" width="12" height="12" rx="1.5"/>
           <line x1="2" y1="6" x2="14" y2="6"/>
@@ -531,23 +693,23 @@ input[type=file]{display:none;}
         Abrir lista de empacotamento
         <input type="file" id="excel-input" accept=".xlsx,.xls,.csv,.tsv">
       </label>
-      <span class="file-hint" id="excel-file-status">.zpl/.zip + .xlsx/.csv</span>
+      <span class="file-hint" id="excel-file-status" title="Lista de empacotamento carregada">ou arraste os arquivos aqui</span>
 
       <div class="sel-wrap">
-        <select id="dpi">
+        <select id="dpi" title="Resolução da impressora (usada pela API / Labelary)">
           <option value="152">152 dpi</option>
           <option value="203" selected>203 dpi</option>
           <option value="300">300 dpi</option>
           <option value="600">600 dpi</option>
         </select>
       </div>
-      <button class="btn-clear" onclick="doClear()" title="Limpar editor e dados">
+      <button class="btn-clear" onclick="doClear()" title="Limpar tudo (editor, planilha e preview)" aria-label="Limpar tudo">
         <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l12 12M13 1L1 13"/></svg>
       </button>
     </div>
 
     <!-- Largura · Altura (fixo 4x6 pol por padrão para 10x15 cm) -->
-    <div class="dims-bar">
+    <div class="dims-bar adv-only">
       <div class="dim-field">
         <span class="dim-label">
           <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="0" y1="6" x2="12" y2="6"/><line x1="0" y1="3" x2="0" y2="9"/><line x1="12" y1="3" x2="12" y2="9"/></svg>
@@ -572,22 +734,22 @@ input[type=file]{display:none;}
   <div class="right">
 
     <div class="rtop">
-      <span class="rtop-label">● Preview</span>
-      <div class="fmt-group">
+      <span class="rtop-label">Prévia</span>
+      <div class="fmt-group adv-only">
         <button class="fmt-btn active" data-f="pdf" onclick="setFmt(this)">PDF</button>
         <button class="fmt-btn" data-f="png" onclick="setFmt(this)">PNG</button>
       </div>
-      <div class="rsel">
-        <select id="renderer" title="Modo de renderização">
-          <option value="offline" selected>offline</option>
-          <option value="local">local (:Z64: direto)</option>
-          <option value="auto">auto</option>
-          <option value="labelary">labelary</option>
+      <div class="rsel adv-only">
+        <select id="renderer" title="Motor de renderização. Etiquetas Shopee (:Z64:) são sempre renderizadas no navegador quando não há API.">
+          <option value="offline" selected>API · offline</option>
+          <option value="auto">API · auto</option>
+          <option value="local">Navegador (gráficos :Z64:)</option>
+          <option value="labelary">Labelary (online)</option>
         </select>
       </div>
       <div class="pager-group" id="preview-pager">
         <button class="pager-btn" onclick="window.UpsellerUI.stepPreviewPage(-1)" title="Etiqueta anterior">◀</button>
-        <span class="pager-lbl" id="preview-pager-label" onclick="window.UpsellerUI.stepPreviewPage(0)" title="Clique para mostrar todas as etiquetas">Todas</span>
+        <button class="pager-lbl" id="preview-pager-label" onclick="window.UpsellerUI.stepPreviewPage(0)" title="Mostrar todas as etiquetas">Todas</button>
         <button class="pager-btn" onclick="window.UpsellerUI.stepPreviewPage(1)" title="Próxima etiqueta">▶</button>
       </div>
       <span class="rmeta" id="rmeta">—</span>
@@ -596,17 +758,17 @@ input[type=file]{display:none;}
     <div class="preview" id="preview">
       <div class="empty">
         <div class="empty-box">📄</div>
-        <div class="empty-title">Pronto para converter</div>
-        <div class="empty-sub">Clique em Converter para gerar o PDF</div>
+        <div class="empty-title">A prévia aparece aqui</div>
+        <div class="empty-sub">Abra as etiquetas para ver como elas vão ficar.</div>
       </div>
     </div>
 
     <!-- Converter + Download empilhados (Baixar PDF sempre visível abaixo do Converter) -->
     <div class="action-section">
-      <button class="btn-convert" id="conv-btn" onclick="doConvert()">
+      <button class="btn-convert" id="conv-btn" onclick="onConvertClick()">
         <div class="spinner" id="spin"></div>
         <svg id="conv-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 8A5 5 0 1 1 8 3M13 3v5h-5"/></svg>
-        <span id="conv-label">Converter  ·  Ctrl+Enter</span>
+        <span id="conv-label">Gerar prévia  ·  Ctrl+Enter</span>
       </button>
       <button class="btn-dl" id="dl-btn" onclick="doDownload()" disabled>
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -618,14 +780,26 @@ input[type=file]{display:none;}
 
     <div class="statusbar" id="sbar">
       <span id="sbar-txt">Aguardando…</span>
-      <button class="btn-log" style="padding:2px 7px;font-size:10px;" onclick="window.UpsellerUI.switchLeftTab('logs')">📋 Ver Logs</button>
+      <button class="btn-log adv-only" style="padding:2px 7px;font-size:10px;" onclick="openLogs()">📋 Ver Logs</button>
     </div>
 
   </div>
 
 </div>
 
-<div class="toast-zone" id="toasts"></div>
+<div class="toast-zone" id="toasts" role="status" aria-live="polite"></div>
+<div class="busy-overlay" id="busy-overlay" role="alertdialog" aria-modal="true" aria-live="assertive" aria-hidden="true" aria-labelledby="busy-title" aria-describedby="busy-detail">
+  <div class="busy-card">
+    <div class="busy-spinner"></div>
+    <div class="busy-title" id="busy-title">Processando…</div>
+    <div class="busy-detail" id="busy-detail"></div>
+    <div class="busy-bar" id="busy-bar"><div class="busy-fill" id="busy-fill"></div></div>
+    <div class="busy-hint">Aguarde, isso leva só alguns segundos.</div>
+  </div>
+</div>
+<div class="drop-overlay" id="drop-overlay">
+  <div class="drop-box">Solte para abrir<small>.zpl / .txt / .prn / .zip · .xlsx / .xls / .csv</small></div>
+</div>
 
 <script src="js/diag-logger.js"></script>
 <script src="js/zpl-bitmap.js"></script>
@@ -642,6 +816,7 @@ let blob=null,ext='pdf',fmt='pdf';
 
 const S={
 etiqueta:`^XA
+^CI28
 ^PW812
 ^LL609
 ^CF0,42
@@ -654,6 +829,7 @@ etiqueta:`^XA
 ^FO40,236^CF0,20^FDArmazenar em local fresco e seco.^FS
 ^XZ`,
 code128:`^XA
+^CI28
 ^PW812^LL430
 ^CF0,36
 ^FO50,28^FDCode 128 — Rastreamento^FS
@@ -664,6 +840,7 @@ code128:`^XA
 ^FO55,285^CF0,22^FDSKU: 00123456789012^FS
 ^XZ`,
 code39:`^XA
+^CI28
 ^PW812^LL400
 ^CF0,34
 ^FO50,26^FDCode 39 — Patrimônio^FS
@@ -674,6 +851,7 @@ code39:`^XA
 ^FO55,255^CF0,22^FDPatrimônio: PAT-2026-0842^FS
 ^XZ`,
 qr:`^XA
+^CI28
 ^PW812^LL520
 ^CF0,34
 ^FO50,26^FDQR Code — Nota Fiscal^FS
@@ -686,6 +864,7 @@ qr:`^XA
 ^FO330,190^CF0,18^FDEmitida: 08/04/2026^FS
 ^XZ`,
 completo:`^XA
+^CI28
 ^PW812^LL980
 ^FO0,0^GB812,86,86^FS
 ^FO22,16^CF0,48^FR^FDLogística Express^FS
@@ -704,6 +883,7 @@ completo:`^XA
 ^FO22,658^CF0,21^FD⚠  FRÁGIL — Não empilhe^FS
 ^XZ`,
 multi:`^XA
+^CI28
 ^PW609^LL406
 ^CF0,32
 ^FO28,22^FDEtiqueta 1 / 3^FS
@@ -713,6 +893,7 @@ multi:`^XA
 ^XZ
 
 ^XA
+^CI28
 ^PW609^LL406
 ^CF0,32
 ^FO28,22^FDEtiqueta 2 / 3^FS
@@ -722,6 +903,7 @@ multi:`^XA
 ^XZ
 
 ^XA
+^CI28
 ^PW609^LL406
 ^CF0,32
 ^FO28,22^FDEtiqueta 3 / 3^FS
@@ -731,8 +913,112 @@ multi:`^XA
 ^XZ`
 };
 
+/**
+ * Gerenciador global de processamento. Enquanto houver tarefa ativa, um modal bloqueia a tela
+ * (cliques e teclado) para que nada seja convertido com dados pela metade.
+ *  - Busy.run(msg, fn): executa fn com o modal aberto; aceita tarefas aninhadas.
+ *  - Busy.update(texto, atual, total): atualiza o detalhe/progresso da tarefa mais recente.
+ *  - Busy.idle(): resolve quando todas as tarefas de Busy.run terminarem.
+ */
+const Busy=(()=>{
+  const stack=[];const tasks=new Set();let showTimer=null;
+  function render(){
+    const o=document.getElementById('busy-overlay');if(!o)return;
+    if(!stack.length){
+      clearTimeout(showTimer);showTimer=null;
+      o.classList.remove('show','visible');o.setAttribute('aria-hidden','true');return;
+    }
+    const top=stack[stack.length-1];
+    if(!o.classList.contains('show')){
+      o.classList.add('show');o.setAttribute('aria-hidden','false');
+      showTimer=setTimeout(()=>{if(stack.length)o.classList.add('visible');},150);
+    }
+    document.getElementById('busy-title').textContent=top.msg;
+    document.getElementById('busy-detail').textContent=top.detail||'';
+    const bar=document.getElementById('busy-bar');
+    if(top.total>0){
+      bar.style.display='block';
+      document.getElementById('busy-fill').style.width=Math.min(100,Math.round((top.cur/top.total)*100))+'%';
+    }else{bar.style.display='none';}
+  }
+  function begin(msg){const t={msg,detail:'',cur:0,total:0};stack.push(t);render();return t;}
+  function end(t){const i=stack.indexOf(t);if(i>=0)stack.splice(i,1);render();}
+  function update(detail,cur,total){
+    const top=stack[stack.length-1];if(!top)return;
+    top.detail=detail||'';top.cur=cur||0;top.total=total||0;render();
+  }
+  // Dá ao navegador a chance de desenhar o modal antes de um trabalho pesado (com fallback p/ aba oculta)
+  const nextFrame=()=>new Promise(r=>{let done=false;const go=()=>{if(!done){done=true;setTimeout(r,0);}};requestAnimationFrame(go);setTimeout(go,50);});
+  async function run(msg,fn){
+    const t=begin(msg);
+    const p=(async()=>{await nextFrame();return fn();})();
+    tasks.add(p);
+    try{return await p;}finally{tasks.delete(p);end(t);}
+  }
+  async function idle(){while(tasks.size)await Promise.allSettled([...tasks]);}
+  return {run,begin,end,update,idle,nextFrame,get active(){return stack.length>0;}};
+})();
+window.Busy=Busy;
+// ===== Modo simples (padrão) x Modo avançado =====
+function isSimpleMode(){return document.body.classList.contains('simple');}
+function setAdvancedMode(on){
+  document.body.classList.toggle('simple',!on);
+  try{localStorage.setItem('zpl2pdf.advanced',on?'1':'0');}catch(_e){}
+  const b=document.getElementById('mode-toggle');
+  if(b){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'✕ Sair do modo avançado':'⚙ Modo avançado';}
+  const U=window.UpsellerUI;
+  if(U){
+    if(!on)U.switchLeftTab('upseller');
+    U.renderPanel();
+  }
+}
+function toggleAdvancedMode(){setAdvancedMode(isSimpleMode());}
+function openLogs(){setAdvancedMode(true);if(window.UpsellerUI)window.UpsellerUI.switchLeftTab('logs');}
+
+/** Atualiza os cartões "1. Etiquetas" e "2. Lista de empacotamento" do modo simples. */
+function updateUploadCards(){
+  const U=window.UpsellerUI;if(!U)return;
+  const A=U.AppState;
+  const nL=A.labels.length,nO=A.orders.length;
+  const setCard=(key,done,stepTxt,sub,state)=>{
+    const card=document.getElementById(`card-${key}`);if(!card)return;
+    card.classList.toggle('done',done);
+    document.getElementById(`card-${key}-step`).textContent=done?'✓':stepTxt;
+    const subEl=document.getElementById(`card-${key}-sub`);subEl.textContent=sub;subEl.title=sub;
+    document.getElementById(`card-${key}-state`).textContent=state;
+  };
+  setCard('zpl',nL>0,'1',
+    nL>0?`${nL} etiqueta(s)${A.zplFileName?` · ${A.zplFileName}`:''}`:'Arquivo .zpl ou .zip da Shopee',
+    nL>0?'Trocar':'Escolher');
+  setCard('excel',nO>0,'2',
+    nO>0?`${nO} pedido(s)${A.excelFileName?` · ${A.excelFileName}`:''}`:'Planilha .xlsx ou .csv do UpSeller',
+    nO>0?'Trocar':'Escolher');
+  const r=document.getElementById('restart-btn');
+  if(r)r.hidden=!(nL||nO);
+  const foot=document.getElementById('upload-foot');
+  if(foot)foot.hidden=Boolean(nL||nO);
+}
+
+/**
+ * Gera a prévia automaticamente quando há etiquetas gráficas (:Z64:) renderizáveis no navegador.
+ * Deve ser chamado fora de um Busy.run (a conversão espera as tarefas terminarem).
+ */
+async function autoPreview(){
+  const U=window.UpsellerUI;if(!U)return;
+  if(!U.AppState.labels.some(l=>l.hasGraphic))return;
+  if(!isLocalRenderPath())return;
+  await Busy.idle();
+  await U.convertCurrentPreviewSelection({silent:true});
+}
+
+// Enquanto processa, ignora o teclado (Ctrl+Enter, digitação no editor, Tab etc.)
+document.addEventListener('keydown',e=>{if(Busy.active){e.preventDefault();e.stopPropagation();}},true);
+
 const ed=document.getElementById('editor');
 const gt=document.getElementById('gutter');
+let previewUrl=null;     // object URL do PDF exibido no <embed> (revogado ao trocar)
+let convertBusy=false;    // evita conversões simultâneas
+let queuedConvert=null;   // última conversão pedida enquanto outra rodava
 
 function syncGutter(){
   const n=ed.value.split('\n').length;
@@ -740,99 +1026,159 @@ function syncGutter(){
   gt.scrollTop=ed.scrollTop;
   document.getElementById('ccount').textContent=ed.value.length.toLocaleString('pt-BR')+' chars';
 }
-ed.addEventListener('input',syncGutter);
+function clearActiveChips(){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));}
+
+// Texto digitado/colado no editor é reanalisado (com debounce) para que o preview
+// e a conferência nunca usem etiquetas antigas.
+function onEditorChanged(){
+  syncGutter();
+  clearActiveChips();
+  if(window.UpsellerUI)window.UpsellerUI.AppState.zplFileName=null;
+  if(window.UpsellerUI)window.UpsellerUI.scheduleAnalyze(ed.value);
+}
+ed.addEventListener('input',onEditorChanged);
 ed.addEventListener('scroll',()=>{gt.scrollTop=ed.scrollTop;});
 ed.addEventListener('keydown',e=>{
-  if(e.key==='Tab'){
+  if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
     e.preventDefault();
     const s=ed.selectionStart;
     ed.value=ed.value.slice(0,s)+'  '+ed.value.slice(ed.selectionEnd);
-    ed.selectionStart=ed.selectionEnd=s+2;syncGutter();
+    ed.selectionStart=ed.selectionEnd=s+2;
+    onEditorChanged();
   }
-  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();doConvert();}
+});
+// Ctrl+Enter converte de qualquer lugar da página
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();onConvertClick();}
 });
 
-function loadSample(btn){
-  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+async function loadSample(btn){
+  clearActiveChips();
   btn.classList.add('active');
   ed.value=S[btn.dataset.s]||'';syncGutter();
   if(window.UpsellerUI){
-    window.UpsellerUI.analyzeZplSource(ed.value);
+    window.UpsellerUI.AppState.zplFileName=null;
+    window.UpsellerUI.switchLeftTab('editor');
+    await window.UpsellerUI.analyzeZplSource(ed.value);
   }
 }
 
-function doClear(){
-  ed.value='';syncGutter();
-  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-  document.getElementById('preview').innerHTML=`<div class="empty"><div class="empty-box">📄</div><div class="empty-title">Editor limpo</div><div class="empty-sub">Carregue um ZPL e converta.</div></div>`;
-  setStatus('Editor limpo.','');
+function resetPreview(title,sub){
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+  document.getElementById('preview').innerHTML=`<div class="empty"><div class="empty-box">📄</div><div class="empty-title">${esc(title)}</div><div class="empty-sub">${sub}</div></div>`;
+  document.getElementById('rmeta').textContent='—';
   blob=null;
   document.getElementById('dl-btn').disabled=true;
-  document.getElementById('dl-label').textContent='Baixar PDF';
+  document.getElementById('dl-label').textContent=`Baixar ${fmt.toUpperCase()}`;
+}
+
+async function doClear(){
+  ed.value='';syncGutter();
+  clearActiveChips();
+  resetPreview('A prévia aparece aqui','Abra as etiquetas para ver como elas vão ficar.');
   const excelStatus=document.getElementById('excel-file-status');
-  if(excelStatus)excelStatus.textContent='.zpl/.zip + .xlsx/.csv';
+  if(excelStatus)excelStatus.textContent='ou arraste os arquivos aqui';
   if(window.UpsellerUI){
-    window.UpsellerUI.AppState.orders=[];
-    window.UpsellerUI.AppState.excelHeaders=[];
-    window.UpsellerUI.AppState.excelRawRows=[];
-    window.UpsellerUI.AppState.excelWarnings=[];
-    window.UpsellerUI.analyzeZplSource('');
+    await window.UpsellerUI.resetAll();
+    window.UpsellerUI.switchLeftTab(isSimpleMode()?'upseller':'editor');
   }
+  setStatus('Tudo limpo.','');
 }
 
 function setFmt(btn){
+  if(btn.dataset.f===fmt)return;
   document.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');fmt=btn.dataset.f;
+  const hadPreview=hasRenderedPreview();
+  blob=null;
+  document.getElementById('dl-btn').disabled=true;
+  document.getElementById('dl-label').textContent=`Baixar ${fmt.toUpperCase()}`;
+  // Se já havia um preview, gera de novo no formato escolhido para o botão Baixar ficar coerente
+  if(hadPreview)onConvertClick();
 }
 
-document.getElementById('file-input').addEventListener('change',async function(){
-  const f=this.files[0];if(!f){return;}
-  this.value='';
-  if(f.name.toLowerCase().endsWith('.zip')){
-    toast('Lendo ZIP…','info');
-    if(window.DiagLogger)window.DiagLogger.log('info','FILE',`Abrindo arquivo ZIP: "${f.name}" (${f.size} bytes)`);
-    try{
+const ZPL_EXTS=['.zpl','.txt','.prn','.imp'];
+const SHEET_EXTS=['.xlsx','.xls','.csv','.tsv'];
+const fileExt=name=>{const i=name.lastIndexOf('.');return i>=0?name.slice(i).toLowerCase():'';};
+
+async function loadZplFile(f){
+  if(!f)return;
+  await Busy.run(`Abrindo ${f.name}…`,()=>loadZplFileInner(f));
+  await autoPreview();
+}
+async function loadZplFileInner(f){
+  let text='';
+  try{
+    if(fileExt(f.name)==='.zip'){
+      if(window.DiagLogger)window.DiagLogger.log('info','FILE',`Abrindo arquivo ZIP: "${f.name}" (${f.size} bytes)`);
       const zip=await JSZip.loadAsync(f);
-      const exts=['.zpl','.txt','.prn','.imp'];
       const entries=[];
       zip.forEach((path,entry)=>{
-        if(!entry.dir&&exts.some(x=>path.toLowerCase().endsWith(x))){
-          entries.push({path,entry});
-        }
+        if(!entry.dir&&ZPL_EXTS.some(x=>path.toLowerCase().endsWith(x)))entries.push({path,entry});
       });
       if(!entries.length){
         if(window.DiagLogger)window.DiagLogger.log('error','FILE','Nenhum arquivo .zpl/.txt encontrado dentro do ZIP.');
         toast('Nenhum .zpl/.txt encontrado no ZIP','error');
         return;
       }
-      entries.sort((a,b)=>a.path.localeCompare(b.path));
+      entries.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true}));
       const contents=await Promise.all(entries.map(e=>e.entry.async('string')));
-      ed.value=contents.join('\n\n');
-      syncGutter();
-      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
-      if(window.DiagLogger)window.DiagLogger.log('ok','FILE',`ZIP extraído: ${entries.map(e=>e.path).join(', ')} (${ed.value.length} chars)`);
-      toast('ZIP extraído: '+entries.map(e=>e.path).join(', '),'ok');
-      if(window.UpsellerUI){
-        await window.UpsellerUI.analyzeZplSource(ed.value);
-      }
-    }catch(err){
-      if(window.DiagLogger)window.DiagLogger.log('error','FILE',`Erro ao ler ZIP: ${err.message}`,{stack:err.stack});
-      toast('Erro no ZIP: '+err.message,'error');
+      text=contents.join('\n\n');
+      if(window.DiagLogger)window.DiagLogger.log('ok','FILE',`ZIP extraído: ${entries.map(e=>e.path).join(', ')} (${text.length} chars)`);
+    }else{
+      if(window.DiagLogger)window.DiagLogger.log('info','FILE',`Abrindo arquivo ZPL: "${f.name}" (${f.size} bytes)`);
+      text=await f.text();
     }
-  }else{
-    if(window.DiagLogger)window.DiagLogger.log('info','FILE',`Abrindo arquivo ZPL: "${f.name}" (${f.size} bytes)`);
-    const r=new FileReader();
-    r.onload=async e=>{
-      ed.value=e.target.result;
-      syncGutter();
-      toast('Carregado: '+f.name,'info');
-      if(window.UpsellerUI){
-        await window.UpsellerUI.analyzeZplSource(ed.value);
-      }
-    };
-    r.readAsText(f,'UTF-8');
+  }catch(err){
+    if(window.DiagLogger)window.DiagLogger.log('error','FILE',`Erro ao ler "${f.name}": ${err.message}`,{stack:err.stack});
+    toast('Erro ao ler arquivo: '+err.message,'error');
+    return;
   }
+  ed.value=text;
+  syncGutter();
+  clearActiveChips();
+  if(window.UpsellerUI){
+    window.UpsellerUI.AppState.zplFileName=f.name;
+    await window.UpsellerUI.analyzeZplSource(ed.value);
+    const hasGraphic=window.UpsellerUI.AppState.labels.some(l=>l.hasGraphic);
+    if(!hasGraphic&&!window.UpsellerUI.AppState.labels.length)toast('Nenhuma etiqueta encontrada nesse arquivo.','error');
+    if(!isSimpleMode())window.UpsellerUI.switchLeftTab(hasGraphic?'upseller':'editor');
+  }
+}
+
+document.getElementById('file-input').addEventListener('change',async function(){
+  const f=this.files[0];if(!f)return;
+  this.value='';
+  await loadZplFile(f);
 });
+
+// Labels usados como botão de arquivo: acessíveis pelo teclado (Enter / Espaço)
+document.querySelectorAll('label.btn-file,label.drop-card').forEach(l=>{
+  l.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById(l.htmlFor).click();}
+  });
+});
+
+// Arrastar e soltar arquivos em qualquer lugar da janela
+(function initDragDrop(){
+  const overlay=document.getElementById('drop-overlay');
+  let depth=0;
+  const hasFiles=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files');
+  window.addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();depth++;overlay.classList.add('show');});
+  window.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';});
+  window.addEventListener('dragleave',e=>{if(!hasFiles(e))return;depth=Math.max(0,depth-1);if(!depth)overlay.classList.remove('show');});
+  window.addEventListener('drop',async e=>{
+    if(!hasFiles(e))return;
+    e.preventDefault();depth=0;overlay.classList.remove('show');
+    if(Busy.active){toast('Aguarde o processamento atual terminar.','error');return;}
+    const files=Array.from(e.dataTransfer.files||[]);
+    const zplFile=files.find(f=>[...ZPL_EXTS,'.zip'].includes(fileExt(f.name)));
+    const sheetFile=files.find(f=>SHEET_EXTS.includes(fileExt(f.name)));
+    if(!zplFile&&!sheetFile){toast('Formato não suportado. Use .zpl/.txt/.zip ou .xlsx/.csv.','error');return;}
+    if(zplFile)await loadZplFile(zplFile);
+    if(sheetFile&&window.UpsellerUI)await window.UpsellerUI.loadPackingListFile(sheetFile);
+  });
+})();
 
 let lastApiStatusLogged = null;
 let isApiOnline = false;
@@ -844,7 +1190,8 @@ async function checkApi(){
     if(r.ok && ctype.includes('json')){
       const data=await r.json().catch(()=>({}));
       isApiOnline=true;
-      p.className='api-pill online';
+      p.classList.remove('cloud','offline');p.classList.add('online');
+      p.title='API ZPL2PDF conectada: ZPL de texto e gráfico são convertidos pela API.';
       t.textContent=`API online · v${data.version||'3.1.1'}`;
       if(lastApiStatusLogged!=='online'){
         lastApiStatusLogged='online';
@@ -855,255 +1202,303 @@ async function checkApi(){
     throw new Error(`HTTP ${r.status}`);
   }catch(err){
     isApiOnline=false;
-    p.className='api-pill cloud';
-    t.textContent='Modo Nuvem / Local (:Z64: + PDF no Navegador)';
+    p.classList.remove('online','offline');p.classList.add('cloud');
+    p.title='Sem API ZPL2PDF: etiquetas Shopee (:Z64:) são convertidas no navegador. Para ZPL de texto use o renderizador Labelary (online) ou rode a API via Docker.';
+    t.textContent='Sem API · conversão no navegador';
     if(lastApiStatusLogged!=='offline'){
       lastApiStatusLogged='offline';
-      if(window.DiagLogger)window.DiagLogger.log('info','API',`Modo Nuvem/Estático ativo (sem container Docker em /api/health). Etiquetas Shopee (:Z64:) + Excel são processadas e convertidas em PDF 100% no navegador.`);
+      if(window.DiagLogger)window.DiagLogger.log('info','API','API não encontrada em /api/health. Etiquetas Shopee (:Z64:) + Excel são convertidas 100% no navegador; ZPL de texto precisa da API (Docker) ou do Labelary.');
     }
   }
 }
 
-async function doConvert(overrideZpl, customMetaLabel, singleItemIdx){
-  const dlog = (window.DiagLogger && window.DiagLogger.log) ? window.DiagLogger.log : ()=>{};
-  const zpl=(typeof overrideZpl==='string'&&overrideZpl.trim())?overrideZpl.trim():ed.value.trim();
-  if(!zpl){toast('Cole o ZPL antes de converter.','error');return;}
+/** true quando as etiquetas gráficas são renderizadas no próprio navegador (sem API). */
+function isLocalRenderPath(){
+  return document.getElementById('renderer').value==='local'||!isApiOnline;
+}
+function hasRenderedPreview(){return Boolean(blob);}
+
+/** Botão Converter / Ctrl+Enter: respeita a etiqueta selecionada no paginador do preview. */
+async function onConvertClick(){
+  await Busy.idle();
+  if(window.UpsellerUI){
+    await window.UpsellerUI.flushPendingAnalysis();
+    await window.UpsellerUI.convertCurrentPreviewSelection();
+  }else{
+    await doConvert();
+  }
+}
+
+function useLabelaryAndConvert(){
+  document.getElementById('renderer').value='labelary';
+  onConvertClick();
+}
+
+const LABELARY_DPMM={152:6,203:8,300:12,600:24};
+function abToB64(ab){
+  const u8=new Uint8Array(ab);let bin='';
+  for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+  return btoa(bin);
+}
+/**
+ * Renderiza ZPL de texto pela API pública do Labelary (api.labelary.com), direto do navegador.
+ * Só é usado quando o usuário escolhe "Labelary (online)" e não há API própria.
+ */
+async function convertViaLabelary(zpl,format,dpi,w,h){
+  const dpmm=LABELARY_DPMM[dpi]||8;
+  const base=`https://api.labelary.com/v1/printers/${dpmm}dpmm/labels/${w}x${h}/`;
+  const req=(url,accept)=>fetch(url,{method:'POST',headers:{'Accept':accept,'Content-Type':'application/x-www-form-urlencoded'},body:zpl,signal:AbortSignal.timeout(30000)});
+  if(format==='pdf'){
+    const r=await req(base,'application/pdf');
+    if(!r.ok)throw new Error(`Labelary recusou o ZPL (HTTP ${r.status}): ${(await r.text().catch(()=>'')).slice(0,160)}`);
+    const pdf=await r.blob();
+    const blocks=window.ZplBitmap?window.ZplBitmap.splitZplLabels(zpl):[];
+    return {pdf,pages:parseInt(r.headers.get('X-Total-Count'),10)||blocks.length||1};
+  }
+  const blocks=(window.ZplBitmap?window.ZplBitmap.splitZplLabels(zpl):[]);
+  const list=blocks.length?blocks:[zpl];
+  const imgs=[];
+  for(const b of list.slice(0,50)){
+    const r=await fetch(`${base}0/`,{method:'POST',headers:{'Accept':'image/png','Content-Type':'application/x-www-form-urlencoded'},body:b,signal:AbortSignal.timeout(30000)});
+    if(!r.ok)throw new Error(`Labelary recusou o ZPL (HTTP ${r.status}): ${(await r.text().catch(()=>'')).slice(0,160)}`);
+    imgs.push(abToB64(await r.arrayBuffer()));
+  }
+  return {imgs,pages:imgs.length};
+}
+
+class UserFacingError extends Error{
+  constructor(msg,actionHtml){super(msg);this.actionHtml=actionHtml||'';}
+}
+
+async function pngBlobFromB64List(imgs){
+  if(imgs.length===1){
+    ext='png';
+    return new Blob([Uint8Array.from(atob(imgs[0]),c=>c.charCodeAt(0))],{type:'image/png'});
+  }
+  const zip=new JSZip();
+  imgs.forEach((b64,i)=>zip.file(`etiqueta_${i+1}.png`,b64,{base64:true}));
+  ext='zip';
+  return zip.generateAsync({type:'blob'});
+}
+
+async function doConvert(overrideZpl, customMetaLabel, singleItemIdx, opts){
+  const silent=Boolean(opts&&opts.silent);
+  if(convertBusy){queuedConvert=[overrideZpl,customMetaLabel,singleItemIdx,opts];return;}
+  convertBusy=true;
+  let busyToken=null;
+  try{
+    // Espera qualquer leitura de etiquetas / planilha / aplicação de SKU em andamento:
+    // converter no meio disso gerava etiquetas sem os dados do Excel.
+    await Busy.idle();
+    const U0=window.UpsellerUI;
+    if(U0)await U0.flushPendingAnalysis();
+    await Busy.idle();
+    // Se a conversão foi pedida para uma etiqueta específica, o bloco pode ter mudado
+    // enquanto esperava: usa a versão compilada mais recente.
+    if(U0&&typeof singleItemIdx==='number'&&U0.AppState.lastCompiledBlocks[singleItemIdx]){
+      overrideZpl=U0.AppState.lastCompiledBlocks[singleItemIdx];
+    }
+    busyToken=Busy.begin(document.getElementById('renderer').value==='labelary'&&!isApiOnline?'Renderizando no Labelary…':`Gerando ${fmt.toUpperCase()}…`);
+    await Busy.nextFrame();
+    await doConvertInner(overrideZpl,customMetaLabel,singleItemIdx,silent);
+  }finally{
+    if(busyToken)Busy.end(busyToken);
+    convertBusy=false;
+    if(queuedConvert){const q=queuedConvert;queuedConvert=null;doConvert(...q);}
+  }
+}
+
+async function doConvertInner(overrideZpl, customMetaLabel, singleItemIdx, silent){
+  const dlog=(window.DiagLogger&&window.DiagLogger.log)?window.DiagLogger.log:()=>{};
+  const U=window.UpsellerUI;
+
+  const labels=U?U.AppState.labels:[];
+  const hasGraphicLabels=labels.some(l=>l.hasGraphic&&l.bitmap);
+  const singleIdx=typeof singleItemIdx==='number'?singleItemIdx:null;
+
+  let zpl;
+  if(typeof overrideZpl==='string'&&overrideZpl.trim())zpl=overrideZpl.trim();
+  else if(hasGraphicLabels&&U.AppState.lastCompiledBlocks.length)zpl=U.AppState.lastCompiledBlocks.join('\n\n');
+  else zpl=ed.value.trim();
+  if(!zpl){if(!silent)toast('Cole ou abra um ZPL antes de converter.','error');return;}
 
   const cbtn=document.getElementById('conv-btn'),sp=document.getElementById('spin');
   const icon=document.getElementById('conv-icon'),lbl=document.getElementById('conv-label');
   cbtn.disabled=true;sp.classList.add('on');icon.style.display='none';lbl.textContent='Convertendo…';
   setStatus('Convertendo…','');
 
-  const dpi=parseInt(document.getElementById('dpi').value);
+  const dpi=parseInt(document.getElementById('dpi').value,10);
   const renderer=document.getElementById('renderer').value;
   const dimW=parseFloat(document.getElementById('dim-width').value)||4;
   const dimH=parseFloat(document.getElementById('dim-height').value)||6;
-
-  // Verifica se temos etiquetas com gráfico (:Z64: / ~DG / ^GF) já decodificadas no navegador
-  const hasGraphicLabels = Boolean(
-    window.UpsellerUI &&
-    window.UpsellerUI.AppState.labels &&
-    window.UpsellerUI.AppState.labels.some(l => l.hasGraphic && l.bitmap)
-  );
-  const localCanvases = (hasGraphicLabels && window.UpsellerUI && window.UpsellerUI.buildCanvasesForConvert)
-    ? window.UpsellerUI.buildCanvasesForConvert(typeof singleItemIdx === 'number' ? singleItemIdx : null)
-    : [];
+  const metaPrefix=customMetaLabel?`${customMetaLabel} · `:'';
+  const localCanvases=(hasGraphicLabels&&U.buildCanvasesForConvert)?U.buildCanvasesForConvert(singleIdx):[];
 
   dlog('info','CONVERT',`Iniciando conversão (${fmt.toUpperCase()}, ${dpi} dpi, renderer=${renderer}, ${dimW}x${dimH} pol)`,{
-    zplChars: zpl.length,
-    hasGraphicLabels,
-    localCanvasesGerados: localCanvases.length,
-    customMetaLabel: customMetaLabel || 'Todas'
+    zplChars:zpl.length,hasGraphicLabels,localCanvasesGerados:localCanvases.length,customMetaLabel:customMetaLabel||'Todas'
   });
 
+  const t0=Date.now();
+  const finish=(pages,where)=>{
+    const ms=Date.now()-t0;
+    document.getElementById('rmeta').textContent=`${metaPrefix}${pages} pág · ${ms}ms`;
+    setStatus(`✓ ${metaPrefix}${pages} página(s) em ${ms}ms${where?` (${where})`:''}`,'ok');
+    if(!silent)toast('Convertido com sucesso!','ok');
+    document.getElementById('dl-btn').disabled=!blob;
+    document.getElementById('dl-label').textContent=`Baixar ${ext.toUpperCase()} · ${pages} pág.`;
+  };
+  const renderLocal=async(canvases,where)=>{
+    if(fmt==='pdf'){
+      blob=window.LocalLabelRenderer.generatePdfBlobFromCanvases(canvases,dimW,dimH);ext='pdf';
+      showPdf(blob,canvases);
+    }else{
+      const imgs=canvases.map(c=>c.toDataURL('image/png').split(',')[1]);
+      blob=await pngBlobFromB64List(imgs);
+      showPng(imgs);
+    }
+    dlog('ok','CONVERT',`${fmt.toUpperCase()} gerado no navegador (${canvases.length} pág, ${blob.size} bytes).`);
+    finish(canvases.length,where);
+  };
+
   try{
-    const t0=Date.now();
-
-    // 1. Se o usuário selecionou o renderizador "local" OU está em Hospedagem na Nuvem (!isApiOnline) com etiqueta gráfica (:Z64:)
-    if(renderer === 'local' || (!isApiOnline && localCanvases.length > 0)){
-      const canvasesToUse = localCanvases.length > 0
-        ? localCanvases
-        : (window.UpsellerUI ? window.UpsellerUI.buildCanvasesForConvert(typeof singleItemIdx === 'number' ? singleItemIdx : null) : []);
-
-      if(!canvasesToUse.length) throw new Error('Nenhuma etiqueta disponível para renderização local.');
-
-      const pages = canvasesToUse.length;
-      if(fmt === 'pdf'){
-        blob = window.LocalLabelRenderer.generatePdfBlobFromCanvases(canvasesToUse, dimW, dimH);
-        ext = 'pdf';
-        showPdf(blob, canvasesToUse);
-        dlog('ok','CONVERT',`PDF gerado direto no navegador com sucesso (${pages} pág, ${blob.size} bytes).`);
-      }else{
-        const imgs = canvasesToUse.map(c => c.toDataURL('image/png').split(',')[1]);
-        if(imgs.length === 1){
-          const bytes = Uint8Array.from(atob(imgs[0]), c => c.charCodeAt(0));
-          blob = new Blob([bytes], {type:'image/png'}); ext = 'png';
-        }else{
-          const zip = new JSZip();
-          imgs.forEach((b64, i) => zip.file(`etiqueta_${i+1}.png`, b64, {base64:true}));
-          blob = await zip.generateAsync({type:'blob'}); ext = 'zip';
-        }
-        showPng(imgs);
-        dlog('ok','CONVERT',`PNG(s) gerado(s) direto no navegador com sucesso (${pages} pág).`);
-      }
-
-      const ms = Date.now() - t0;
-      const metaPrefix = customMetaLabel ? `${customMetaLabel} · ` : '';
-      document.getElementById('rmeta').textContent = `${metaPrefix}${pages} pág · ${ms}ms`;
-      setStatus(`✓ ${metaPrefix}${pages} página(s) em ${ms}ms (navegador)`, 'ok');
-      toast('Convertido com sucesso!','ok');
-      document.getElementById('dl-btn').disabled = false;
-      document.getElementById('dl-label').textContent = `Baixar ${ext.toUpperCase()} · ${pages} pág.`;
+    // 1. Etiquetas gráficas (:Z64: / ^GF) sem API (ou com renderizador "Navegador"): tudo local
+    if(localCanvases.length>0&&(renderer==='local'||!isApiOnline)){
+      await renderLocal(localCanvases,'navegador');
       return;
     }
 
-    // 2. Conversão via API (/api/convert) com proteção automática contra página em branco em ~DG/:Z64:
-    let zplToSend = zpl;
-    if(renderer === 'offline' && hasGraphicLabels && window.UpsellerUI && window.UpsellerUI.buildApiCompatibleZplForConvert){
-      const gfaZpl = window.UpsellerUI.buildApiCompatibleZplForConvert(typeof singleItemIdx === 'number' ? singleItemIdx : null);
+    // 2. Sem API e ZPL de texto
+    if(!isApiOnline){
+      if(renderer==='labelary'){
+        const res=await convertViaLabelary(zpl,fmt,dpi,dimW,dimH);
+        if(fmt==='pdf'){blob=res.pdf;ext='pdf';showPdf(blob,null);}
+        else{blob=await pngBlobFromB64List(res.imgs);showPng(res.imgs);}
+        dlog('ok','CONVERT',`Renderizado pelo Labelary (${res.pages} pág).`);
+        finish(res.pages,'Labelary');
+        return;
+      }
+      if(renderer==='local'){
+        throw new UserFacingError('O renderizador do navegador só desenha etiquetas gráficas (:Z64: / ^GF). Para ZPL de texto, use o Labelary (online) ou a API via Docker.',
+          `<button class="btn-log" onclick="useLabelaryAndConvert()">Usar Labelary (online)</button>`);
+      }
+      throw new UserFacingError('Sem API conectada: ZPL de texto precisa da API ZPL2PDF (Docker) ou do renderizador Labelary (online). Etiquetas Shopee (:Z64:) funcionam direto no navegador.',
+        `<button class="btn-log" onclick="useLabelaryAndConvert()">Usar Labelary (online)</button>`);
+    }
+
+    // 3. Conversão via API (/api/convert). Gráficos ~DG (:Z64:) vão como ^GFA para o motor offline.
+    let zplToSend=zpl;
+    if(renderer==='offline'&&hasGraphicLabels&&U.buildApiCompatibleZplForConvert){
+      const gfaZpl=U.buildApiCompatibleZplForConvert(singleIdx);
       if(gfaZpl){
-        zplToSend = gfaZpl;
-        dlog('info','CONVERT','Gráfico ~DG (:Z64:) convertido para ^GFA Hex dentro de ^XA...^XZ (com SKU gravada no bitmap) para compatibilidade com o motor offline da API.',{
-          originalChars: zpl.length,
-          gfaHexChars: zplToSend.length
-        });
+        zplToSend=gfaZpl;
+        dlog('info','CONVERT','Gráfico ~DG (:Z64:) convertido para ^GFA Hex (com SKU gravada no bitmap) para o motor offline da API.',{originalChars:zpl.length,gfaHexChars:zplToSend.length});
       }
     }
+    const body={zpl:zplToSend,format:fmt,dpi,renderer,width:dimW,height:dimH,unit:'in'};
 
-    const body={zpl: zplToSend, format:fmt, dpi, renderer};
-    if(dimW>0){body.width=dimW;body.unit='in';}
-    if(dimH>0){body.height=dimH;body.unit='in';}
-
-    let apiSuccess = false;
-    let data = null;
-    let apiErrorMsg = '';
-
-    try {
-      const resp=await fetch(`${API}/api/convert`,{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(body),
-        signal:AbortSignal.timeout(30000)
+    let data=null,apiSuccess=false,apiErrorMsg='';
+    try{
+      const resp=await fetch(`${API}/api/convert`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+      data=await resp.json().catch(()=>({}));
+      dlog(resp.ok&&data.success?'ok':'warn','API',`Resposta POST /api/convert: HTTP ${resp.status}`,{
+        success:data.success,pages:data.pages,message:data.message||null,error:data.error||null,warnings:data.warnings||null,
+        pdfBase64Len:data.pdf?data.pdf.length:0,imagesCount:data.images?data.images.length:(data.image?1:0)
       });
-      data = await resp.json().catch(()=>({}));
-      dlog(resp.ok && data.success ? 'ok' : 'warn', 'API', `Resposta POST /api/convert: HTTP ${resp.status}`, {
-        success: data.success,
-        pages: data.pages,
-        message: data.message || null,
-        error: data.error || null,
-        warnings: data.warnings || null,
-        pdfBase64Len: data.pdf ? data.pdf.length : 0,
-        imagesCount: data.images ? data.images.length : (data.image ? 1 : 0)
-      });
-      if(resp.ok && data.success){
-        apiSuccess = true;
-      } else {
-        apiErrorMsg = data.message || data.error || `HTTP ${resp.status}`;
-      }
-    } catch (fetchErr) {
-      apiErrorMsg = fetchErr.message || 'Falha de conexão com /api/convert';
-      dlog('warn', 'API', `Falha ao chamar POST /api/convert: ${apiErrorMsg}`);
+      if(resp.ok&&data.success)apiSuccess=true;
+      else apiErrorMsg=data.message||data.error||`HTTP ${resp.status}`;
+    }catch(fetchErr){
+      apiErrorMsg=fetchErr.message||'Falha de conexão com /api/convert';
+      dlog('warn','API',`Falha ao chamar POST /api/convert: ${apiErrorMsg}`);
     }
 
-    const ms=Date.now()-t0;
-
-    if(apiSuccess && data){
+    if(apiSuccess){
       const pages=data.pages||1;
       if(fmt==='pdf'){
         const bytes=Uint8Array.from(atob(data.pdf||''),c=>c.charCodeAt(0));
-        const bytesPerPage = Math.round(bytes.length / Math.max(1, pages));
+        const bytesPerPage=Math.round(bytes.length/Math.max(1,pages));
         dlog('info','PDF',`PDF recebido da API: ${bytes.length} bytes (${bytesPerPage} bytes/página).`);
-
-        // Se a etiqueta tem bitmap gráfico (:Z64: Shopee com dezenas de milhares de pixels pretos),
-        // um PDF com menos de 10 KB por página significa que o motor da API ignorou o gráfico e gerou página branca!
-        if(hasGraphicLabels && localCanvases.length > 0 && bytesPerPage < 10000){
-          dlog('warn','PDF',`ALERTA DE PÁGINA EM BRANCO: O PDF retornado pela API tem apenas ${bytesPerPage} bytes/página (o motor offline não renderizou o bitmap gráfico). Gerando PDF de alta definição (100x150 mm) diretamente a partir do bitmap decodificado + SKU!`);
-          blob = window.LocalLabelRenderer.generatePdfBlobFromCanvases(localCanvases, dimW, dimH);
-          ext = 'pdf';
-          showPdf(blob, localCanvases);
-        }else{
-          blob=new Blob([bytes],{type:'application/pdf'});
-          ext='pdf';
-          showPdf(blob, localCanvases);
+        // PDF muito pequeno para uma etiqueta gráfica = motor ignorou o bitmap (página em branco)
+        if(localCanvases.length>0&&bytesPerPage<10000){
+          dlog('warn','PDF',`PDF da API com só ${bytesPerPage} bytes/página (bitmap ignorado). Gerando o PDF no navegador.`);
+          await renderLocal(localCanvases,'navegador · API devolveu página em branco');
+          return;
         }
+        blob=new Blob([bytes],{type:'application/pdf'});ext='pdf';
+        showPdf(blob,localCanvases);
       }else{
         let imgs=data.images||(data.image?[data.image]:[]);
-        const firstImgLen = imgs[0] ? imgs[0].length : 0;
-        if(hasGraphicLabels && localCanvases.length > 0 && firstImgLen < 4000){
-          dlog('warn','PDF',`ALERTA DE IMAGEM EM BRANCO: PNG retornado pela API tem apenas ${firstImgLen} chars base64. Usando renderização direta do bitmap decodificado + SKU!`);
-          imgs = localCanvases.map(c => c.toDataURL('image/png').split(',')[1]);
+        if(localCanvases.length>0&&(imgs[0]||'').length<4000){
+          dlog('warn','PDF','PNG da API praticamente vazio. Gerando no navegador.');
+          await renderLocal(localCanvases,'navegador · API devolveu imagem em branco');
+          return;
         }
-        if(imgs.length===1){
-          const bytes=Uint8Array.from(atob(imgs[0]),c=>c.charCodeAt(0));
-          blob=new Blob([bytes],{type:'image/png'});ext='png';
-        }else if(imgs.length>1){
-          const zip=new JSZip();
-          imgs.forEach((b64,i)=>zip.file(`etiqueta_${i+1}.png`,b64,{base64:true}));
-          blob=await zip.generateAsync({type:'blob'});ext='zip';
-        }else{
-          blob=null;ext='png';
-        }
+        if(!imgs.length)throw new Error('A API não devolveu nenhuma imagem.');
+        blob=await pngBlobFromB64List(imgs);
         showPng(imgs);
       }
-
-      const finalPages = (hasGraphicLabels && localCanvases.length > 0) ? localCanvases.length : pages;
-      const metaPrefix=customMetaLabel?`${customMetaLabel} · `:'';
-      document.getElementById('rmeta').textContent=`${metaPrefix}${finalPages} pág · ${ms}ms`;
-      setStatus(`✓ ${metaPrefix}${finalPages} página(s) em ${ms}ms`,'ok');
-      toast('Convertido com sucesso!','ok');
-      document.getElementById('dl-btn').disabled=false;
-      document.getElementById('dl-label').textContent=`Baixar ${ext.toUpperCase()} · ${finalPages} pág.`;
+      finish(localCanvases.length>0?localCanvases.length:pages,'API');
       return;
     }
 
-    // 3. Se a API retornou erro ou está offline, mas temos os bitmaps decodificados localmente, gera o PDF/PNG sem falhar!
-    if(localCanvases.length > 0 && window.LocalLabelRenderer){
-      dlog('warn','CONVERT',`API indisponível ou recusou o payload (${apiErrorMsg}). Gerando ${fmt.toUpperCase()} localmente a partir do bitmap :Z64: decodificado + SKU!`);
-      const pages = localCanvases.length;
-      if(fmt === 'pdf'){
-        blob = window.LocalLabelRenderer.generatePdfBlobFromCanvases(localCanvases, dimW, dimH);
-        ext = 'pdf';
-        showPdf(blob, localCanvases);
-      }else{
-        const imgs = localCanvases.map(c => c.toDataURL('image/png').split(',')[1]);
-        if(imgs.length === 1){
-          const bytes = Uint8Array.from(atob(imgs[0]), c => c.charCodeAt(0));
-          blob = new Blob([bytes], {type:'image/png'}); ext = 'png';
-        }else{
-          const zip = new JSZip();
-          imgs.forEach((b64, i) => zip.file(`etiqueta_${i+1}.png`, b64, {base64:true}));
-          blob = await zip.generateAsync({type:'blob'}); ext = 'zip';
-        }
-        showPng(imgs);
-      }
-      const metaPrefix = customMetaLabel ? `${customMetaLabel} · ` : '';
-      document.getElementById('rmeta').textContent = `${metaPrefix}${pages} pág · ${ms}ms`;
-      setStatus(`✓ ${metaPrefix}${pages} página(s) em ${ms}ms (fallback local)`, 'ok');
-      toast('Convertido com sucesso (renderizador local :Z64:)!','ok');
-      document.getElementById('dl-btn').disabled = false;
-      document.getElementById('dl-label').textContent = `Baixar ${ext.toUpperCase()} · ${pages} pág.`;
+    // 4. API recusou/falhou, mas temos os bitmaps decodificados: gera localmente
+    if(localCanvases.length>0){
+      dlog('warn','CONVERT',`API falhou (${apiErrorMsg}). Gerando ${fmt.toUpperCase()} no navegador.`);
+      await renderLocal(localCanvases,'navegador · API falhou');
       return;
     }
 
-    throw new Error(apiErrorMsg || 'Erro na conversão');
+    throw new Error(apiErrorMsg||'Erro na conversão');
   }catch(err){
-    const msg=err.message.includes('fetch')||err.message.includes('Failed')
-      ?'API inacessível. Verifique se o container zpl2pdf-api está rodando ou use uma etiqueta :Z64:.':err.message;
-    dlog('error','CONVERT',`Falha na conversão: ${msg}`,{stack:err.stack});
-    setStatus('✗ '+msg,'err');toast(msg,'error');
-    document.getElementById('preview').innerHTML=`<div class="empty"><div class="empty-box" style="border-color:rgba(248,113,113,.3)">⚠</div><div class="empty-title" style="color:#f87171">Erro</div><div class="empty-sub" style="color:rgba(255,255,255,.3)">${esc(msg)}<br><br><button class="btn-log" onclick="window.UpsellerUI.switchLeftTab('logs')">📋 Abrir Logs de Diagnóstico</button></div></div>`;
+    const raw=String(err&&err.message||err);
+    const msg=/Failed to fetch|NetworkError|Load failed/i.test(raw)
+      ?(renderer==='labelary'&&!isApiOnline?'Não foi possível acessar o Labelary (sem internet ou bloqueado pela rede).':'API inacessível. Verifique se o container zpl2pdf-api está rodando.')
+      :raw;
+    dlog('error','CONVERT',`Falha na conversão: ${msg}`,{stack:err&&err.stack});
+    setStatus('✗ '+msg,'err');
+    // o erro já aparece no painel de preview; sem toast duplicado
+    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+    blob=null;
+    document.getElementById('dl-btn').disabled=true;
+    document.getElementById('dl-label').textContent=`Baixar ${fmt.toUpperCase()}`;
+    document.getElementById('rmeta').textContent='erro';
+    const action=err instanceof UserFacingError?err.actionHtml:'';
+    document.getElementById('preview').innerHTML=`<div class="empty"><div class="empty-box" style="border-color:rgba(248,113,113,.35)">⚠</div><div class="empty-title" style="color:#f87171">Não foi possível converter</div><div class="empty-sub" style="max-width:300px">${esc(msg)}<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">${action}<button class="btn-log" onclick="openLogs()">📋 Ver logs</button></div></div></div>`;
   }finally{
-    cbtn.disabled=false;sp.classList.remove('on');icon.style.display='';lbl.textContent='Converter  ·  Ctrl+Enter';
+    cbtn.disabled=false;sp.classList.remove('on');icon.style.display='';lbl.textContent='Gerar prévia  ·  Ctrl+Enter';
   }
 }
 
+function pageSizeLabel(){
+  const w=parseFloat(document.getElementById('dim-width').value)||4;
+  const h=parseFloat(document.getElementById('dim-height').value)||6;
+  if(w===4&&h===6)return '100×150 mm';
+  return `${w}×${h} pol`;
+}
+
 function showPdf(b, previewCanvases){
-  const url=URL.createObjectURL(b);
-  // Se temos os canvases de alta precisão das páginas (etiquetas :Z64:/gráficas),
-  // exibimos as páginas visuais nítidas no Preview (evitando <embed> em branco no navegador)
-  // com botão para abrir o PDF nativo em nova guia se desejar.
-  if(previewCanvases && previewCanvases.length > 0){
-    const cardsHtml = previewCanvases.map((c, i) => {
-      const imgDataUrl = c.toDataURL('image/png');
-      return `
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+  // Etiquetas gráficas: mostra as páginas como imagem nítida (o <embed> de PDF fica
+  // em branco em vários navegadores) — o arquivo baixado é o PDF real.
+  if(previewCanvases&&previewCanvases.length>0){
+    const total=previewCanvases.length,size=pageSizeLabel(),kb=Math.max(1,Math.round(b.size/1024));
+    document.getElementById('preview').innerHTML=previewCanvases.map((c,i)=>`
         <div class="pdf-card" style="animation-delay:${i*40}ms">
           <div class="pdf-page-caption">
-            <span><strong>Página ${i+1} de ${previewCanvases.length}</strong> · 100×150 mm (4×6 pol)</span>
-            <span>PDF pronto (${Math.round(b.size/1024)} KB)</span>
+            <span><strong>Página ${i+1}/${total}</strong> · ${size}</span>
+            <span>${i===0?`PDF ${kb} KB`:''}</span>
           </div>
-          <img src="${imgDataUrl}" style="width:100%;display:block;background:#fff;" alt="Página PDF ${i+1}">
-        </div>
-      `;
-    }).join('');
-    document.getElementById('preview').innerHTML = cardsHtml;
+          <img src="${c.toDataURL('image/png')}" style="width:100%;display:block;background:#fff;" alt="Página ${i+1} do PDF">
+        </div>`).join('');
     return;
   }
 
+  previewUrl=URL.createObjectURL(b);
   document.getElementById('preview').innerHTML=`
     <div class="pdf-card">
-      <embed src="${url}#toolbar=0&navpanes=0" type="application/pdf" id="pembed"/>
+      <embed src="${previewUrl}#toolbar=0&navpanes=0" type="application/pdf" id="pembed"/>
       <div class="pdf-noembed" id="pnoembed">
         <p style="font-size:20px">📄</p>
-        <p>Seu browser não exibe PDF inline.<br>Use o botão <strong>Baixar PDF</strong> abaixo.</p>
+        <p>Seu navegador não exibe PDF aqui.<br>Use o botão <strong>Baixar PDF</strong> abaixo.</p>
       </div>
     </div>`;
   setTimeout(()=>{
@@ -1113,10 +1508,14 @@ function showPdf(b, previewCanvases){
 }
 
 function showPng(imgs){
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
   if(!imgs.length)return;
-  document.getElementById('preview').innerHTML=imgs.map((b64,i)=>
-    `<div class="pdf-card" style="animation-delay:${i*50}ms"><img src="data:image/png;base64,${b64}" style="width:100%;display:block;" alt="Página ${i+1}"></div>`
-  ).join('');
+  const total=imgs.length,size=pageSizeLabel();
+  document.getElementById('preview').innerHTML=imgs.map((b64,i)=>`
+    <div class="pdf-card" style="animation-delay:${i*50}ms">
+      <div class="pdf-page-caption"><span><strong>Etiqueta ${i+1}/${total}</strong> · ${size}</span><span>PNG</span></div>
+      <img src="data:image/png;base64,${b64}" style="width:100%;display:block;background:#fff;" alt="Etiqueta ${i+1}">
+    </div>`).join('');
 }
 
 function doDownload(){
@@ -1124,20 +1523,23 @@ function doDownload(){
   if(window.DiagLogger)window.DiagLogger.log('ok','DOWNLOAD',`Baixando arquivo .${ext} (${blob.size} bytes).`);
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   const ts=new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
-  a.href=url;a.download=`etiqueta_${ts}.${ext}`;a.click();
+  a.href=url;a.download=`etiquetas_${ts}.${ext}`;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
 function setStatus(msg,type){
   const el=document.getElementById('sbar');
   const txt=document.getElementById('sbar-txt');
-  if(txt)txt.textContent=msg; else if(el)el.textContent=msg;
+  if(txt){txt.textContent=msg;txt.title=msg;}
   if(el)el.className='statusbar'+(type?' '+type:'');
 }
 function toast(msg,type='info'){
   const w=document.getElementById('toasts'),d=document.createElement('div');
-  d.className='toast '+type;d.textContent=msg;w.appendChild(d);
-  setTimeout(()=>d.remove(),4000);
+  d.className='toast '+type;d.textContent=msg;d.title='Clique para fechar';
+  d.addEventListener('click',()=>d.remove());
+  w.appendChild(d);
+  while(w.children.length>4)w.firstChild.remove();
+  setTimeout(()=>d.remove(),type==='error'?7000:4000);
 }
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
@@ -1149,6 +1551,8 @@ window.addEventListener('load',async ()=>{
     window.UpsellerUI.initUpsellerEvents();
   }
   syncGutter();
+  setAdvancedMode(!isSimpleMode());
+  updateUploadCards();
   await checkApi();
   if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||isApiOnline){
     setInterval(checkApi,15000);

@@ -15,6 +15,8 @@
   const AppState = {
     activeTab: 'editor', // 'editor' | 'upseller'
     rawSourceZpl: '', // ZPL original antes da injeção de rodapé
+    zplFileName: null, // Nome do arquivo de etiquetas carregado (cartão do modo simples)
+    excelFileName: null, // Nome da lista de empacotamento carregada
     labels: [], // Etiquetas decodificadas (bitmap, códigos lidos, espaço livre)
     excelHeaders: [],
     excelRawRows: [],
@@ -50,6 +52,15 @@
       zplGraphicFormat: 'z64' // 'z64' (original :Z64:) | 'gfa-hex' (^GFA Hex descomprimido)
     }
   };
+
+  /** Executa fn com o modal "Processando…" aberto (ver Busy em index.html). */
+  function busy(msg, fn) {
+    return global.Busy ? global.Busy.run(msg, fn) : fn();
+  }
+  function busyProgress(detail, cur, total) {
+    if (global.Busy) global.Busy.update(detail, cur, total);
+  }
+  const hasGraphicCmd = (txt) => /~DG|\^GF[AB]/i.test(txt || '');
 
   function dlog(level, cat, msg, details) {
     if (global.DiagLogger && global.DiagLogger.log) {
@@ -117,14 +128,67 @@
    * mede o espaço livre no rodapé e lê todos os códigos Code 128 e QR Codes.
    * @param {string} zplText - Código ZPL de origem
    */
-  async function analyzeZplSource(zplText) {
+  let analysisGeneration = 0;
+  let analysisPromise = null;
+  let pendingAnalyzeTimer = null;
+  let pendingAnalyzeText = null;
+
+  /**
+   * Agenda uma nova análise do editor (debounce) quando o usuário digita/cola ZPL manualmente.
+   * Evita converter etiquetas antigas que não correspondem mais ao texto do editor.
+   */
+  function scheduleAnalyze(zplText) {
+    pendingAnalyzeText = zplText || '';
+    if (pendingAnalyzeTimer) clearTimeout(pendingAnalyzeTimer);
+    pendingAnalyzeTimer = setTimeout(() => {
+      pendingAnalyzeTimer = null;
+      const txt = pendingAnalyzeText;
+      pendingAnalyzeText = null;
+      // ZPL de texto é analisado em milissegundos: sem modal para não atrapalhar a digitação
+      if (txt !== AppState.rawSourceZpl) analyzeZplSource(txt, { quiet: !hasGraphicCmd(txt) });
+    }, 600);
+  }
+
+  /**
+   * Executa imediatamente uma análise pendente (se houver) e aguarda a análise em andamento.
+   * Chamado antes de converter para garantir que o preview reflita o texto atual do editor.
+   */
+  async function flushPendingAnalysis() {
+    if (pendingAnalyzeTimer) {
+      clearTimeout(pendingAnalyzeTimer);
+      pendingAnalyzeTimer = null;
+      const txt = pendingAnalyzeText;
+      pendingAnalyzeText = null;
+      if (txt !== AppState.rawSourceZpl) await analyzeZplSource(txt, { quiet: !hasGraphicCmd(txt) });
+    }
+    const ed = document.getElementById('editor');
+    if (ed && ed.value !== AppState.rawSourceZpl) {
+      await analyzeZplSource(ed.value, { quiet: !hasGraphicCmd(ed.value) });
+    }
+    if (analysisPromise) await analysisPromise;
+  }
+
+  function analyzeZplSource(zplText, opts) {
+    const quiet = Boolean(opts && opts.quiet);
+    const p = quiet ? runAnalysis(zplText) : busy('Lendo etiquetas…', () => runAnalysis(zplText));
+    analysisPromise = p;
+    p.finally(() => {
+      if (analysisPromise === p) analysisPromise = null;
+    });
+    return p;
+  }
+
+  async function runAnalysis(zplText) {
+    const gen = ++analysisGeneration;
     AppState.rawSourceZpl = zplText || '';
+    AppState.previewPageIndex = 0;
     const rawBlocks = global.ZplBitmap.splitZplLabels(AppState.rawSourceZpl);
     if (rawBlocks.length === 0) {
       AppState.labels = [];
       AppState.matches = [];
       AppState.lastCompiledBlocks = [];
       AppState.lastCompiledItems = [];
+      AppState.isProcessing = false;
       updateBadgeCounts();
       renderUpsellerPanel();
       return;
@@ -132,12 +196,16 @@
 
     dlog('info', 'ZPL', `Iniciando análise de ${rawBlocks.length} bloco(s) ZPL (${AppState.rawSourceZpl.length} caracteres).`);
     AppState.isProcessing = true;
-    global.setStatus(`Decodificando ${rawBlocks.length} etiqueta(s) e lendo códigos…`, '');
+    global.setStatus(`Lendo ${rawBlocks.length} etiqueta(s)…`, '');
 
     const decodedLabels = [];
     for (let i = 0; i < rawBlocks.length; i++) {
+      busyProgress(`Decodificando e lendo códigos: etiqueta ${i + 1} de ${rawBlocks.length}`, i, rawBlocks.length);
+      if (rawBlocks.length > 1) await new Promise((r) => setTimeout(r, 0)); // deixa o modal atualizar
       const lbl = await global.ZplBitmap.decodeSingleLabelBlock(rawBlocks[i], i);
+      if (gen !== analysisGeneration) return; // uma análise mais nova começou
       lbl.codeInfo = await global.BarcodeReader.readAllCodesFromLabel(lbl);
+      if (gen !== analysisGeneration) return;
       const readList = (lbl.codeInfo && lbl.codeInfo.codes ? lbl.codeInfo.codes : []).map((c) => `${c.format}: ${c.text}`);
       dlog(
         readList.length > 0 ? 'ok' : 'warn',
@@ -157,6 +225,14 @@
 
     recomputeMatchesAndRender();
     await rebuildInjectedZplInEditor(false);
+
+    const nGraphic = decodedLabels.filter((l) => l.hasGraphic).length;
+    global.setStatus(
+      `${decodedLabels.length} etiqueta(s) pronta(s)` +
+        (nGraphic > 0 ? ` · ${nGraphic} gráfica(s) :Z64:` : '') +
+        ' · clique em Converter',
+      ''
+    );
   }
 
   /**
@@ -204,6 +280,7 @@
       badge.textContent = nOrd > 0 ? `${nLbl} etiq · ${nOrd} ped` : `${nLbl}`;
     }
     updatePreviewPagerUi();
+    if (global.updateUploadCards) global.updateUploadCards();
   }
 
   /**
@@ -215,8 +292,12 @@
     syncConfigFromInputs();
     if (AppState.labels.length === 0) return;
 
-    const ed = document.getElementById('editor');
+    // O editor continua mostrando o ZPL ORIGINAL (fonte). O ZPL com SKU injetada fica em
+    // AppState.lastCompiledBlocks e é usado na conversão e em "Baixar ZPL editado".
     if (!AppState.config.enabled) {
+      AppState.labels.forEach((l) => {
+        l.lastFitResult = null;
+      });
       AppState.lastCompiledBlocks = AppState.labels.map((l) => l.rawZpl);
       AppState.lastCompiledItems = AppState.labels.map((l, idx) => ({
         originalIndex: idx,
@@ -225,17 +306,32 @@
         fitResult: null,
         zplBlock: l.rawZpl
       }));
-      if (ed) {
-        ed.value = AppState.rawSourceZpl;
-        global.syncGutter();
-      }
       renderUpsellerPanel();
+      updatePreviewPagerUi();
+      if (autoPreview) await convertCurrentPreviewSelection({ silent: true });
       return;
     }
 
     const compiledItems = [];
     for (let i = 0; i < AppState.labels.length; i++) {
       const lbl = AppState.labels[i];
+      busyProgress(`Aplicando SKU: etiqueta ${i + 1} de ${AppState.labels.length}`, i, AppState.labels.length);
+
+      // Etiquetas ZPL de texto (sem bitmap :Z64:/^GF) não têm o espaço livre medido:
+      // injetar a SKU em Y fixo cortaria o texto ou cairia fora da página. Mantém o original.
+      if (!lbl.hasGraphic) {
+        lbl.lastFitResult = null;
+        compiledItems.push({
+          originalIndex: i,
+          labelObj: lbl,
+          orderObj: null,
+          fitResult: null,
+          firstSkuForSort: 'ZZZZZZ',
+          zplBlock: lbl.rawZpl
+        });
+        continue;
+      }
+
       const match = AppState.matches[i] || {
         labelIndex: i,
         orderIndex: null,
@@ -304,36 +400,90 @@
     AppState.lastCompiledItems = compiledItems;
     AppState.lastCompiledBlocks = compiledItems.map((it) => it.zplBlock);
 
-    if (ed) {
-      ed.value = AppState.lastCompiledBlocks.join('\n\n');
-      global.syncGutter();
-    }
-
     renderUpsellerPanel();
     updatePreviewPagerUi();
 
     if (autoPreview) {
-      await convertCurrentPreviewSelection();
+      await convertCurrentPreviewSelection({ silent: true });
     }
+  }
+
+  /**
+   * Chamado por qualquer controle de configuração do rodapé: recompila as etiquetas e,
+   * se já existe um preview renderizado no navegador, atualiza-o automaticamente.
+   */
+  async function onConfigChange() {
+    await busy('Aplicando SKUs nas etiquetas…', () => rebuildInjectedZplInEditor(false));
+    await refreshPreviewIfShown();
+  }
+
+  /**
+   * Se já existe um preview renderizado no navegador, gera de novo com os dados atuais.
+   * Deve ser chamado FORA de um busy(): a conversão espera todas as tarefas terminarem.
+   */
+  async function refreshPreviewIfShown() {
+    const autoRefresh =
+      global.hasRenderedPreview &&
+      global.hasRenderedPreview() &&
+      AppState.labels.some((l) => l.hasGraphic) &&
+      global.isLocalRenderPath &&
+      global.isLocalRenderPath();
+    if (autoRefresh) await convertCurrentPreviewSelection({ silent: true });
   }
 
   /**
    * Renderiza os selects de mapeamento de colunas do Excel, banners de alerta e a tabela de conferência.
    */
   function renderUpsellerPanel() {
+    renderSummary();
     renderColumnMappingBar();
     renderAlertsBanner();
     renderVerificationTable();
   }
 
+
+  /**
+   * Linha de resumo no topo da conferência: quantas etiquetas, pedidos e como foram associadas.
+   */
+  function renderSummary() {
+    const box = document.getElementById('upseller-summary');
+    if (!box) return;
+    const nL = AppState.labels.length;
+    const nO = AppState.orders.length;
+    if (nL === 0 && nO === 0) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    const chips = [];
+    chips.push(`<span class="sum-chip">${nL} etiqueta(s)</span>`);
+    if (nO === 0) {
+      chips.push(`<span class="sum-chip warn">Falta a lista de empacotamento</span>`);
+    } else {
+      chips.push(`<span class="sum-chip">${nO} pedido(s)</span>`);
+      const exact = AppState.matches.filter((m) => m && (m.matchType === 'exact' || m.matchType === 'manual')).length;
+      const byOrder = AppState.matches.filter((m) => m && m.matchType === 'order').length;
+      const none = AppState.matches.filter((m) => m && m.matchType === 'unmatched').length;
+      if (nL > 0 && exact === nL) chips.push(`<span class="sum-chip ok">✓ Todas conferidas pelo rastreio</span>`);
+      else if (exact > 0) chips.push(`<span class="sum-chip ok">✓ ${exact} conferida(s)</span>`);
+      if (byOrder > 0) chips.push(`<span class="sum-chip warn" title="Sem código de rastreio lido: associadas pela ordem da fila">${byOrder} pela ordem · confira</span>`);
+      if (none > 0) chips.push(`<span class="sum-chip err">${none} sem pedido</span>`);
+    }
+    box.style.display = 'flex';
+    box.innerHTML = chips.join('');
+  }
+
   /**
    * Renderiza a barra de remapeamento de colunas do Excel quando uma planilha está carregada.
+   * No modo simples só aparece se alguma coluna essencial não foi reconhecida.
    */
   function renderColumnMappingBar() {
     const wrap = document.getElementById('excel-colmap-wrap');
     if (!wrap) return;
 
-    if (AppState.excelHeaders.length === 0) {
+    const simple = global.isSimpleMode && global.isSimpleMode();
+    const missing = ['tracking_number', 'order_sn', 'product_info'].some((k) => !AppState.columnMap[k]);
+    if (AppState.excelHeaders.length === 0 || (simple && !missing)) {
       wrap.style.display = 'none';
       return;
     }
@@ -438,12 +588,14 @@
   function renderVerificationTable() {
     const tbody = document.getElementById('upseller-tbody');
     if (!tbody) return;
+    const pane = document.getElementById('pane-upseller');
+    if (pane) pane.classList.toggle('is-empty', AppState.labels.length === 0 && AppState.orders.length === 0);
 
     if (AppState.labels.length === 0) {
       tbody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align:center;padding:24px;color:var(--ink4);">
-            Carregue um arquivo ZPL (.zpl, .txt ou .zip) e a Lista de Empacotamento (.xlsx/.csv) para conferir as etiquetas.
+            Abra as etiquetas e a lista de empacotamento para conferir aqui.
           </td>
         </tr>
       `;
@@ -474,7 +626,7 @@
       // Miniatura clicável
       const thumbHtml = lbl.thumbnailUrl
         ? `<img src="${lbl.thumbnailUrl}" class="u-thumb" alt="Etiqueta ${idx + 1}" title="Clique para visualizar esta etiqueta no Preview" onclick="window.UpsellerUI.previewSingleLabel(${idx})">`
-        : `<div class="u-thumb-placeholder" onclick="window.UpsellerUI.previewSingleLabel(${idx})">ZPL #${idx + 1}</div>`;
+        : `<div class="u-thumb-placeholder" title="Clique para visualizar esta etiqueta no Preview" onclick="window.UpsellerUI.previewSingleLabel(${idx})">ZPL #${idx + 1}</div>`;
 
       // Códigos lidos (destacando o Code 128 principal e mostrando a chave de 44 dígitos da DANFE separada)
       const codes = lbl.codeInfo && lbl.codeInfo.codes ? lbl.codeInfo.codes : [];
@@ -565,7 +717,13 @@
         badges.push(`<span class="u-badge u-badge-sum" title="${global.esc(fit.displayText)}">Resumido</span>`);
       }
 
-      if (match.matchType === 'exact') {
+      if (!lbl.hasGraphic) {
+        badges.push(`<span class="u-badge u-badge-neutral" title="Etiqueta ZPL de texto (sem bitmap)">Texto</span>`);
+      }
+
+      if (AppState.orders.length === 0) {
+        badges.push(`<span class="u-badge u-badge-neutral" title="Carregue a lista de empacotamento (.xlsx/.csv)">Sem planilha</span>`);
+      } else if (match.matchType === 'exact') {
         badges.push(`<span class="u-badge u-badge-ok">OK</span>`);
       } else if (match.matchType === 'order') {
         badges.push(`<span class="u-badge u-badge-warn">Por ordem, conferir</span>`);
@@ -574,6 +732,26 @@
       } else {
         badges.push(`<span class="u-badge u-badge-err">Sem correspondência</span>`);
       }
+
+      const skuCellHtml = !lbl.hasGraphic
+        ? `<div class="u-printed-preview" style="margin-top:0">Etiqueta ZPL de texto: a SKU só é aplicada em etiquetas gráficas (:Z64: / ^GF).</div>`
+        : !AppState.config.enabled
+          ? `<div class="u-printed-preview" style="margin-top:0">Impressão da SKU desativada.</div>`
+          : `
+            <input
+              type="text"
+              class="u-sku-input"
+              value="${global.esc(inputVal)}"
+              placeholder="Vazio = SKU automática da planilha"
+              title="Separe itens com | ou quebra de linha. Deixe vazio para voltar à SKU automática."
+              onchange="window.UpsellerUI.onManualSkuEdit(${idx}, this.value)"
+            />
+            ${match.customTextOverride !== null && match.customTextOverride !== undefined
+              ? `<button class="u-reset-btn" onclick="window.UpsellerUI.onManualSkuEdit(${idx}, '')" title="Descartar edição manual">↺ automático</button>`
+              : ''}
+            <div class="u-printed-preview" title="Texto final que será impresso no rodapé">
+              Rodapé: <code>${global.esc(fit.displayText || '(vazio)')}</code>
+            </div>`;
 
       return `
         <tr>
@@ -587,23 +765,12 @@
             ${orderObj && orderObj.orderSn ? `<div class="u-ordersn">Pedido: ${global.esc(orderObj.orderSn)}</div>` : ''}
             ${notesHtml}
           </td>
-          <td class="u-td-sku">
-            <input
-              type="text"
-              class="u-sku-input"
-              value="${global.esc(inputVal)}"
-              placeholder="Digite a SKU para o rodapé…"
-              onchange="window.UpsellerUI.onManualSkuEdit(${idx}, this.value)"
-            />
-            <div class="u-printed-preview" title="Texto final que será impresso no rodapé">
-              Rodapé: <code>${global.esc(fit.displayText || '(vazio)')}</code>
-            </div>
-          </td>
+          <td class="u-td-sku">${skuCellHtml}</td>
           <td class="u-td-items">${itemsSummaryHtml}</td>
           <td class="u-td-status">
             <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
               ${badges.join('')}
-              ${spaceHtml}
+              ${lbl.hasGraphic ? spaceHtml : ''}
             </div>
           </td>
         </tr>
@@ -624,7 +791,7 @@
     AppState.orders = built.orders;
     AppState.excelWarnings = built.warnings;
     recomputeMatchesAndRender();
-    await rebuildInjectedZplInEditor(false);
+    await onConfigChange();
   }
 
   /**
@@ -641,7 +808,7 @@
       match.matchType = 'manual';
     }
     match.customTextOverride = null;
-    await rebuildInjectedZplInEditor(false);
+    await onConfigChange();
   }
 
   /**
@@ -650,17 +817,22 @@
   async function onManualSkuEdit(labelIdx, newText) {
     const match = AppState.matches[labelIdx];
     if (!match) return;
-    match.customTextOverride = newText;
-    await rebuildInjectedZplInEditor(false);
+    // Campo vazio volta para a SKU automática da planilha
+    match.customTextOverride = String(newText || '').trim() === '' ? null : newText;
+    await onConfigChange();
   }
 
   /**
    * Inverte a ordem de associação dos pedidos (útil quando o PDF/ZPL veio na ordem inversa do Excel).
    */
   async function toggleReverseOrders() {
+    if (AppState.orders.length === 0) {
+      global.toast('Carregue a lista de empacotamento antes de inverter a ordem.', 'error');
+      return;
+    }
     AppState.reverseOrder = !AppState.reverseOrder;
     recomputeMatchesAndRender();
-    await rebuildInjectedZplInEditor(false);
+    await onConfigChange();
     global.toast(
       AppState.reverseOrder ? 'Ordem dos pedidos invertida.' : 'Ordem original dos pedidos restaurada.',
       'info'
@@ -672,7 +844,11 @@
    * @param {number} labelIdx - Índice da etiqueta (0..N-1)
    */
   async function previewSingleLabel(labelIdx) {
-    AppState.previewPageIndex = labelIdx + 1;
+    await flushPendingAnalysis();
+    // Com "Ordenar saída por SKU" a ordem compilada difere da ordem da tabela:
+    // localiza a posição compilada correspondente à etiqueta clicada.
+    const pos = AppState.lastCompiledItems.findIndex((it) => it.originalIndex === labelIdx);
+    AppState.previewPageIndex = (pos >= 0 ? pos : labelIdx) + 1;
     updatePreviewPagerUi();
     await convertCurrentPreviewSelection();
   }
@@ -791,15 +967,15 @@
   /**
    * Converte apenas a seleção atual do preview (ou todas se previewPageIndex === 0).
    */
-  async function convertCurrentPreviewSelection() {
+  async function convertCurrentPreviewSelection(opts) {
     const total = AppState.lastCompiledBlocks.length;
     if (total === 0 || AppState.previewPageIndex === 0) {
-      await global.doConvert(null, null, null);
+      await global.doConvert(null, null, null, opts);
       return;
     }
     const idx = Math.max(0, Math.min(total - 1, AppState.previewPageIndex - 1));
     const singleZpl = AppState.lastCompiledBlocks[idx];
-    await global.doConvert(singleZpl, `Etiqueta ${idx + 1} de ${total}`, idx);
+    await global.doConvert(singleZpl, `Etiqueta ${idx + 1} de ${total}`, idx, opts);
   }
 
   /**
@@ -808,7 +984,10 @@
    * e destaca a dica de impressão 100% em papel 100x150 mm.
    */
   async function generateSingleTestLabel() {
-    await rebuildInjectedZplInEditor(false);
+    await busy('Aplicando SKUs nas etiquetas…', async () => {
+      await flushPendingAnalysis();
+      await rebuildInjectedZplInEditor(false);
+    });
     if (AppState.lastCompiledBlocks.length === 0) {
       global.toast('Carregue um ZPL antes de gerar a etiqueta de teste.', 'error');
       return;
@@ -823,7 +1002,7 @@
 
     dlog('info', 'CONVERT', `Solicitada Etiqueta de Teste (#${targetIdx + 1}).`);
     global.toast(
-      'Imprima em 100% (tamanho real), sem ajustar à página, margens nenhuma, papel 100x150 mm',
+      'Imprima em 100% (tamanho real), sem ajustar à página, sem margens, papel 100×150 mm',
       'info'
     );
     await global.doConvert(singleZpl, 'Etiqueta de Teste (1 pág.)', targetIdx);
@@ -833,9 +1012,14 @@
    * Baixa o arquivo .zpl editado contendo todas as etiquetas com as SKUs injetadas no rodapé.
    */
   async function downloadEditedZpl() {
-    await rebuildInjectedZplInEditor(false);
+    await busy('Montando o ZPL com as SKUs…', async () => {
+      await flushPendingAnalysis();
+      await rebuildInjectedZplInEditor(false);
+    });
     const ed = document.getElementById('editor');
-    const zplContent = ed ? ed.value.trim() : '';
+    const zplContent = AppState.lastCompiledBlocks.length > 0
+      ? AppState.lastCompiledBlocks.join('\n\n').trim()
+      : (ed ? ed.value.trim() : '');
     if (!zplContent) {
       global.toast('Nenhum código ZPL para baixar.', 'error');
       return;
@@ -861,7 +1045,12 @@
       document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
       chipBtn.classList.add('active');
     }
-    global.toast('Gerando etiquetas :Z64: e planilha Shopee/UpSeller de exemplo…', 'info');
+    await busy('Carregando exemplo Shopee + Excel…', () => loadShopeeDemoDataInner());
+    if (global.autoPreview) await global.autoPreview();
+    else await refreshPreviewIfShown();
+  }
+
+  async function loadShopeeDemoDataInner() {
     const demo = await global.ShopeeSample.generateDemoShopeeDataset();
 
     // Carrega os pedidos simulados da planilha
@@ -874,6 +1063,8 @@
       'short_code'
     ];
     AppState.excelRawRows = demo.sampleRows;
+    AppState.excelFileName = 'exemplo_upseller.xlsx';
+    AppState.zplFileName = 'exemplo_shopee.zpl';
     AppState.columnMap = global.ExcelParser.autoDetectColumns(AppState.excelHeaders);
     const built = global.ExcelParser.buildOrdersFromRows(AppState.excelRawRows, AppState.columnMap);
     AppState.orders = built.orders;
@@ -890,9 +1081,97 @@
       global.syncGutter();
     }
 
+    AppState.reverseOrder = false;
     await analyzeZplSource(demo.combinedZpl);
     switchLeftTab('upseller');
-    global.toast('Exemplo Shopee/UpSeller carregado e casado via Code 128!', 'ok');
+  }
+
+  /**
+   * Limpa todo o estado do modo Shopee/UpSeller (etiquetas, planilha, mapeamentos e preview).
+   */
+  async function resetAll() {
+    if (pendingAnalyzeTimer) {
+      clearTimeout(pendingAnalyzeTimer);
+      pendingAnalyzeTimer = null;
+      pendingAnalyzeText = null;
+    }
+    AppState.orders = [];
+    AppState.excelHeaders = [];
+    AppState.excelRawRows = [];
+    AppState.excelWarnings = [];
+    AppState.matches = [];
+    AppState.reverseOrder = false;
+    AppState.zplFileName = null;
+    AppState.excelFileName = null;
+    AppState.columnMap = {
+      tracking_number: '',
+      order_sn: '',
+      product_info: '',
+      remark_from_buyer: '',
+      seller_note: '',
+      short_code: ''
+    };
+    const tip = document.getElementById('test-print-tip');
+    if (tip) tip.style.display = 'none';
+    await analyzeZplSource('');
+  }
+
+  /**
+   * Lê a lista de empacotamento (.xlsx/.xls/.csv/.tsv) e associa às etiquetas.
+   * @param {File} f
+   */
+  async function loadPackingListFile(f) {
+    if (!f) return;
+    const ok = await busy(`Lendo lista de empacotamento…`, () => loadPackingListFileInner(f));
+    // Fora do busy: a conversão do preview espera todas as tarefas terminarem
+    if (ok) {
+      if (global.autoPreview) await global.autoPreview();
+      else await refreshPreviewIfShown();
+    }
+  }
+
+  async function loadPackingListFileInner(f) {
+    try {
+      busyProgress(f.name);
+      dlog('info', 'EXCEL', `Lendo arquivo de lista de empacotamento: "${f.name}" (${f.size} bytes)…`);
+      const res = await global.ExcelParser.readPackingListFile(f);
+      AppState.excelHeaders = res.headers;
+      AppState.excelRawRows = res.rawRows;
+      AppState.columnMap = res.columnMap;
+      AppState.orders = res.orders;
+      AppState.excelWarnings = res.warnings;
+      AppState.excelFileName = f.name;
+
+      dlog('ok', 'EXCEL', `Planilha "${f.name}" lida com sucesso: ${res.orders.length} pedido(s) extraído(s).`, {
+        colunasDetectadas: res.headers,
+        mapeamento: res.columnMap,
+        pedidos: res.orders.map((o) => ({
+          linha: o.rowIndex + 1,
+          tracking: o.trackingNumber,
+          orderSn: o.orderSn,
+          itens: o.items.map((it) => `${it.sku || it.parentSku} x${it.quantity}`)
+        }))
+      });
+
+      const excelStatusEl = document.getElementById('excel-file-status');
+      if (excelStatusEl) {
+        excelStatusEl.textContent = `${f.name} (${res.orders.length} pedidos)`;
+      }
+
+      AppState.reverseOrder = false;
+      busyProgress('Associando pedidos às etiquetas…');
+      await flushPendingAnalysis();
+      recomputeMatchesAndRender();
+      await rebuildInjectedZplInEditor(false);
+      switchLeftTab('upseller');
+      if (res.orders.length === 0) global.toast('A planilha não tem pedidos.', 'error');
+      return true;
+    } catch (err) {
+      dlog('error', 'EXCEL', `Erro ao ler planilha "${f.name}": ${err.message}`, { stack: err.stack });
+      global.toast('Erro ao ler planilha: ' + err.message, 'error');
+      global.setStatus('✗ ' + err.message, 'err');
+      return false;
+    }
   }
 
   /**
@@ -905,41 +1184,7 @@
         const f = this.files[0];
         if (!f) return;
         this.value = '';
-        try {
-          dlog('info', 'EXCEL', `Lendo arquivo de lista de empacotamento: "${f.name}" (${f.size} bytes)…`);
-          global.toast(`Lendo lista de empacotamento: ${f.name}…`, 'info');
-          const res = await global.ExcelParser.readPackingListFile(f);
-          AppState.excelHeaders = res.headers;
-          AppState.excelRawRows = res.rawRows;
-          AppState.columnMap = res.columnMap;
-          AppState.orders = res.orders;
-          AppState.excelWarnings = res.warnings;
-
-          dlog('ok', 'EXCEL', `Planilha "${f.name}" lida com sucesso: ${res.orders.length} pedido(s) extraído(s).`, {
-            colunasDetectadas: res.headers,
-            mapeamento: res.columnMap,
-            pedidos: res.orders.map((o) => ({
-              linha: o.rowIndex + 1,
-              tracking: o.trackingNumber,
-              orderSn: o.orderSn,
-              itens: o.items.map((it) => `${it.sku || it.parentSku} x${it.quantity}`)
-            }))
-          });
-
-          const excelStatusEl = document.getElementById('excel-file-status');
-          if (excelStatusEl) {
-            excelStatusEl.textContent = `${f.name} (${res.orders.length} pedidos)`;
-          }
-
-          recomputeMatchesAndRender();
-          await rebuildInjectedZplInEditor(false);
-          switchLeftTab('upseller');
-          global.toast(`Lista carregada: ${res.orders.length} pedido(s)!`, 'ok');
-        } catch (err) {
-          dlog('error', 'EXCEL', `Erro ao ler planilha "${f.name}": ${err.message}`, { stack: err.stack });
-          global.toast('Erro ao ler planilha: ' + err.message, 'error');
-          global.setStatus('✗ ' + err.message, 'err');
-        }
+        await loadPackingListFile(f);
       });
     }
   }
@@ -948,7 +1193,13 @@
     AppState,
     switchLeftTab,
     analyzeZplSource,
+    scheduleAnalyze,
+    flushPendingAnalysis,
     rebuildInjectedZplInEditor,
+    onConfigChange,
+    convertCurrentPreviewSelection,
+    renderPanel: renderUpsellerPanel,
+    resetAll,
     buildCanvasesForConvert,
     buildApiCompatibleZplForConvert,
     onColumnRemapChange,
@@ -960,6 +1211,7 @@
     generateSingleTestLabel,
     downloadEditedZpl,
     loadShopeeDemoData,
+    loadPackingListFile,
     initUpsellerEvents
   };
 })(window);
